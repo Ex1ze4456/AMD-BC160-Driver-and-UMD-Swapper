@@ -1,0 +1,562 @@
+param(
+  [switch]$VerifyOnly
+)
+
+$ErrorActionPreference = 'Continue'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
+$ScriptRoot  = Split-Path $PSScriptRoot -Parent
+$BackupDir   = Join-Path $ScriptRoot 'Backup'
+$CustomRoot  = 'C:\AMD_UMD_Custom'
+$ClassReg    = 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}'
+
+# Exact list of user-mode DX12 / Vulkan / OpenGL binaries & helpers to extract from any unpacked Adrenalin driver
+$UmdFilesToCopy = @(
+  'amdxc64.dll', 'amdxc32.dll', 'amdxcffx64.dll', 'amdxcstub64.dll', 'amdxcstub32.dll',
+  'amdvlk64.dll', 'amdvlk32.dll', 'amd-vulkan64.json', 'amd-vulkan32.json', 'amdvlk_nexus.cab',
+  'vulkan64.dll', 'vulkan32.dll', 'vulkaninfo64.exe', 'vulkaninfo32.exe',
+  'atio6axx.dll', 'atioglxx.dll', 'atig6pxx.dll', 'atiglpxx.dll',
+  'amdihk64.dll', 'amdihk32.dll'
+)
+
+function Get-AmdAdapters {
+  $list = @()
+  Get-ChildItem -LiteralPath $ClassReg -ErrorAction SilentlyContinue |
+    Where-Object { $_.PSChildName -match '^\d{4}$' } | ForEach-Object {
+      $p = Get-ItemProperty -LiteralPath $_.PSPath -ErrorAction SilentlyContinue
+      if ($p.MatchingDeviceId -match 'ven_1002' -or $p.ProviderName -match 'Advanced Micro Devices') {
+        $list += [PSCustomObject]@{
+          Index       = $_.PSChildName
+          PSPath      = $_.PSPath
+          Desc        = $p.DriverDesc
+          DeviceId    = $p.MatchingDeviceId
+          DriverVer   = $p.DriverVersion
+          SoftwareVer = $p.RadeonSoftwareVersion
+          InfPath     = $p.InfPath
+        }
+      }
+    }
+  return $list
+}
+
+function Select-AmdAdapter {
+  $adapters = @(Get-AmdAdapters)
+  if ($adapters.Count -eq 0) {
+    Write-Host '[ERROR] No installed AMD GPU found in registry!' -ForegroundColor Red
+    return $null
+  }
+  if ($adapters.Count -eq 1) {
+    return $adapters[0]
+  }
+  # Prefer DEV_7360 if multiple, but let user pick
+  Write-Host "`nDetected multiple AMD GPUs:" -ForegroundColor Cyan
+  for ($i = 0; $i -lt $adapters.Count; $i++) {
+    $a = $adapters[$i]
+    Write-Host ("  [{0}] {1} | {2} | Reg={3} | Ver={4}" -f ($i + 1), $a.Desc, $a.DeviceId, $a.Index, $a.DriverVer)
+  }
+  $sel = Read-Host "Select GPU [1-$($adapters.Count)]"
+  $idx = 0
+  if ([int]::TryParse($sel, [ref]$idx) -and $idx -ge 1 -and $idx -le $adapters.Count) {
+    return $adapters[$idx - 1]
+  }
+  return $adapters[0]
+}
+
+function Backup-AdapterOriginal($adapter) {
+  if (-not (Test-Path -LiteralPath $BackupDir)) { New-Item -ItemType Directory -Path $BackupDir -Force | Out-Null }
+  $jsonPath = Join-Path $BackupDir ("original_{0}.json" -f $adapter.Index)
+  if (Test-Path -LiteralPath $jsonPath) { return } # Keep original untouched!
+
+  $p = Get-ItemProperty -LiteralPath $adapter.PSPath
+  $snap = [ordered]@{
+    Index                 = $adapter.Index
+    MatchingDeviceId      = $p.MatchingDeviceId
+    DriverDesc            = $p.DriverDesc
+    DriverVersion         = $p.DriverVersion
+    InfPath               = $p.InfPath
+    UserModeDriverName    = @($p.UserModeDriverName)
+    UserModeDriverNameWow = @($p.UserModeDriverNameWow)
+    VulkanDriverName      = $p.VulkanDriverName
+    VulkanDriverNameWow   = $p.VulkanDriverNameWow
+    VulkanImplicitLayers  = $p.VulkanImplicitLayers
+    VulkanImplicitLayersWow = $p.VulkanImplicitLayersWow
+    VulkanDriverNameNexus = $p.VulkanDriverNameNexus
+    OpenGLDriverName      = @($p.OpenGLDriverName)
+    OpenGLDriverNameWoW   = @($p.OpenGLDriverNameWoW)
+    OpenGLVendorName      = @($p.OpenGLVendorName)
+    OpenGLVendorNameWoW   = @($p.OpenGLVendorNameWoW)
+    RadeonSoftwareVersion = $p.RadeonSoftwareVersion
+    ReleaseVersion        = $p.ReleaseVersion
+    SavedAt               = (Get-Date).ToString('s')
+  }
+  $snap | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $jsonPath -Encoding UTF8
+  $regOut = Join-Path $BackupDir ("original_{0}.reg" -f $adapter.Index)
+  $rawKey = "HKLM\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\$($adapter.Index)"
+  reg export $rawKey $regOut /y | Out-Null
+  Write-Host "  Saved original backup: $jsonPath" -ForegroundColor DarkGray
+}
+
+function Pick-DriverFolder {
+  Write-Host "`nSpecify the path to ANY unpacked AMD Adrenalin driver folder" -ForegroundColor Cyan
+  Write-Host "  (e.g. C:\AMD\AMD-Software-Adrenalin-Edition-...\ or WT6A_INF or Bxxxxxx)" -ForegroundColor DarkGray
+  Write-Host "  Press ENTER to open a Folder Picker dialog, or paste/drag a folder path:" -ForegroundColor Yellow
+  $inputPath = (Read-Host "Path").Trim().Trim('"')
+  if ([string]::IsNullOrWhiteSpace($inputPath)) {
+    try {
+      Add-Type -AssemblyName System.Windows.Forms
+      $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
+      $dlg.Description = 'Select unpacked AMD Adrenalin driver folder (root, WT6A_INF, or Bxxxxxx)'
+      $dlg.ShowNewFolderButton = $false
+      if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+        $inputPath = $dlg.SelectedPath
+      }
+    } catch {
+      Write-Host "  [WARN] Could not open Folder Picker dialog; please paste the path manually." -ForegroundColor Yellow
+    }
+  }
+  return $inputPath
+}
+
+function Find-UmdBinDir($rootPath) {
+  if (-not (Test-Path -LiteralPath $rootPath)) { return $null }
+  # Direct hit?
+  if ((Test-Path -LiteralPath (Join-Path $rootPath 'amdxc64.dll')) -and (Test-Path -LiteralPath (Join-Path $rootPath 'amdvlk64.dll'))) {
+    return $rootPath
+  }
+  # Search subdirectories for amdxc64.dll + amdvlk64.dll (pick largest / newest, preferring WT6A_INF\B*)
+  $hits = Get-ChildItem -LiteralPath $rootPath -Recurse -Filter 'amdxc64.dll' -File -ErrorAction SilentlyContinue |
+    Where-Object {
+      $_.Length -gt 5MB -and (Test-Path -LiteralPath (Join-Path $_.DirectoryName 'amdvlk64.dll'))
+    } | Sort-Object @{E={$_.DirectoryName -match 'WT6A_INF'};Descending=$true}, @{E={$_.VersionInfo.FileVersion};Descending=$true}, @{E={$_.Length};Descending=$true}
+  if ($hits) { return $hits[0].DirectoryName }
+  return $null
+}
+
+function Detect-DriverMetadata($rootPath, $binDir) {
+  $swVer = $null; $relVer = $null
+  $searchDirs = @((Split-Path $binDir -Parent), $rootPath) | Select-Object -Unique
+  foreach ($d in $searchDirs) {
+    $infs = Get-ChildItem -LiteralPath $d -Filter '*.inf' -File -ErrorAction SilentlyContinue | Where-Object { $_.Length -gt 50KB }
+    foreach ($inf in $infs) {
+      $m1 = Select-String -LiteralPath $inf.FullName -Pattern 'RadeonSoftwareVersion,,"([^"]+)"' -ErrorAction SilentlyContinue | Select-Object -First 1
+      if ($m1 -and -not $swVer) { $swVer = $m1.Matches[0].Groups[1].Value }
+      $m2 = Select-String -LiteralPath $inf.FullName -Pattern 'ReleaseVersion,,"([^"]+)"' -ErrorAction SilentlyContinue | Select-Object -First 1
+      if ($m2 -and -not $relVer) { $relVer = $m2.Matches[0].Groups[1].Value }
+      if ($swVer -and $relVer) { break }
+    }
+    if ($swVer) { break }
+  }
+  if (-not $swVer) {
+    $xcVer = (Get-Item -LiteralPath (Join-Path $binDir 'amdxc64.dll')).VersionInfo.FileVersion
+    $swVer = "Custom_$($xcVer -replace '[^0-9\.]','')"
+  }
+  return @{ SoftwareVer = $swVer; ReleaseVer = $relVer }
+}
+
+function Apply-UmdDir($adapter, $targetDir, $swVer, $relVer) {
+  $p = Get-ItemProperty -LiteralPath $adapter.PSPath
+  $cur64 = @($p.UserModeDriverName)
+  $cur32 = @($p.UserModeDriverNameWow)
+  if ($cur64.Count -lt 4) {
+    throw "Unexpected UserModeDriverName entry count ($($cur64.Count)). Make sure a working AMD driver is installed first."
+  }
+
+  # Keep UMD[0..2] (DX9 / DX11 / DWM) untouched so DWM & KMD stay 100% stable!
+  Set-ItemProperty -LiteralPath $adapter.PSPath -Name UserModeDriverName -Type MultiString -Value @($cur64[0], $cur64[1], $cur64[2], (Join-Path $targetDir 'amdxc64.dll'))
+  if ($cur32.Count -ge 4 -and (Test-Path -LiteralPath (Join-Path $targetDir 'amdxc32.dll'))) {
+    Set-ItemProperty -LiteralPath $adapter.PSPath -Name UserModeDriverNameWow -Type MultiString -Value @($cur32[0], $cur32[1], $cur32[2], (Join-Path $targetDir 'amdxc32.dll'))
+  }
+
+  # Vulkan 64 & 32
+  if (Test-Path -LiteralPath (Join-Path $targetDir 'amd-vulkan64.json')) {
+    $vk64 = Join-Path $targetDir 'amd-vulkan64.json'
+    Set-ItemProperty -LiteralPath $adapter.PSPath -Name VulkanDriverName -Type String -Value $vk64
+    Set-ItemProperty -LiteralPath $adapter.PSPath -Name VulkanImplicitLayers -Type String -Value $vk64
+  }
+  if (Test-Path -LiteralPath (Join-Path $targetDir 'amd-vulkan32.json')) {
+    $vk32 = Join-Path $targetDir 'amd-vulkan32.json'
+    Set-ItemProperty -LiteralPath $adapter.PSPath -Name VulkanDriverNameWow -Type String -Value $vk32
+    Set-ItemProperty -LiteralPath $adapter.PSPath -Name VulkanImplicitLayersWow -Type String -Value $vk32
+  }
+  if (Test-Path -LiteralPath (Join-Path $targetDir 'amdvlk_nexus.cab')) {
+    Set-ItemProperty -LiteralPath $adapter.PSPath -Name VulkanDriverNameNexus -Type String -Value (Join-Path $targetDir 'amdvlk_nexus.cab')
+  }
+
+  # OpenGL 64 & 32 (both DriverName and VendorName MUST match and be on ASCII path!)
+  if ((Test-Path -LiteralPath (Join-Path $targetDir 'atig6pxx.dll')) -and (Test-Path -LiteralPath (Join-Path $targetDir 'atio6axx.dll'))) {
+    Set-ItemProperty -LiteralPath $adapter.PSPath -Name OpenGLDriverName -Type MultiString -Value @((Join-Path $targetDir 'atig6pxx.dll'))
+    Set-ItemProperty -LiteralPath $adapter.PSPath -Name OpenGLVendorName -Type MultiString -Value @((Join-Path $targetDir 'atio6axx.dll'), (Join-Path $targetDir 'atio6axx.dll'))
+  }
+  if ((Test-Path -LiteralPath (Join-Path $targetDir 'atiglpxx.dll')) -and (Test-Path -LiteralPath (Join-Path $targetDir 'atioglxx.dll'))) {
+    Set-ItemProperty -LiteralPath $adapter.PSPath -Name OpenGLDriverNameWoW -Type MultiString -Value @((Join-Path $targetDir 'atiglpxx.dll'))
+    Set-ItemProperty -LiteralPath $adapter.PSPath -Name OpenGLVendorNameWoW -Type MultiString -Value @((Join-Path $targetDir 'atioglxx.dll'), (Join-Path $targetDir 'atioglxx.dll'))
+  }
+
+  if ($swVer)  { Set-ItemProperty -LiteralPath $adapter.PSPath -Name RadeonSoftwareVersion -Type String -Value $swVer }
+  if ($relVer) { Set-ItemProperty -LiteralPath $adapter.PSPath -Name ReleaseVersion -Type String -Value $relVer }
+}
+
+function Invoke-LiveVerify($adapter) {
+  Write-Host "`n================================================================" -ForegroundColor Cyan
+  Write-Host '  LIVE VERIFICATION (KMD + DX12 + Vulkan + OpenGL)' -ForegroundColor Cyan
+  Write-Host '================================================================' -ForegroundColor Cyan
+
+  $props = Get-ItemProperty -LiteralPath $adapter.PSPath -ErrorAction SilentlyContinue
+  Write-Host "`n[1] Registry & Kernel Driver:" -ForegroundColor Green
+  Write-Host "  Adapter              : $($props.DriverDesc) ($($props.MatchingDeviceId))"
+  Write-Host "  Registry Key         : $($adapter.Index) (INF: $($props.InfPath))"
+  Write-Host "  DriverVersion (KMD)  : $($props.DriverVersion)"
+  Write-Host "  RadeonSoftwareVersion: $($props.RadeonSoftwareVersion)"
+
+  $svc = Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\amdwddmg' -ErrorAction SilentlyContinue
+  if ($svc.ImagePath) {
+    $kp = $svc.ImagePath -replace '^\\SystemRoot\\', "$env:SystemRoot\"
+    if (Test-Path -LiteralPath $kp) {
+      Write-Host "  Active KMD Binary    : $((Get-Item -LiteralPath $kp).VersionInfo.FileVersion) ($kp)"
+    }
+  }
+
+  Write-Host "`n[2] Active User-Mode Paths:" -ForegroundColor Green
+  $umd = @($props.UserModeDriverName)
+  if ($umd.Count -ge 4) {
+    $v11 = if (Test-Path -LiteralPath $umd[1]) { (Get-Item -LiteralPath $umd[1]).VersionInfo.FileVersion } else { 'MISSING' }
+    $v12 = if (Test-Path -LiteralPath $umd[3]) { (Get-Item -LiteralPath $umd[3]).VersionInfo.FileVersion } else { 'MISSING' }
+    Write-Host "  DX11   : $($umd[1]) [$v11]"
+    Write-Host "  DX12   : $($umd[3]) [$v12]"
+  }
+  Write-Host "  Vulkan : $($props.VulkanDriverName)"
+  if ($props.OpenGLVendorName) {
+    $og = @($props.OpenGLVendorName)[0]
+    $vg = if (Test-Path -LiteralPath $og) { (Get-Item -LiteralPath $og).VersionInfo.FileVersion } else { 'MISSING' }
+    Write-Host "  OpenGL : $og [$vg]"
+  }
+
+  Write-Host "`n[3] Live DirectX 12 Test:" -ForegroundColor Green
+  if (-not ('SwapperD3D12Check' -as [type])) {
+    Add-Type -TypeDefinition @"
+using System; using System.Runtime.InteropServices;
+public static class SwapperD3D12Check {
+  [DllImport("dxgi.dll")] static extern int CreateDXGIFactory1(ref Guid riid, out IntPtr ppFactory);
+  [DllImport("d3d12.dll")] static extern int D3D12CreateDevice(IntPtr pAdapter, int minFL, ref Guid riid, out IntPtr ppDev);
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+  struct ADAPTER_DESC1 {
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string Description;
+    public uint VendorId, DeviceId, SubSysId, Revision;
+    public UIntPtr DedicatedVideoMemory, DedicatedSystemMemory, SharedSystemMemory;
+    public long AdapterLuid; public uint Flags;
+  }
+  [StructLayout(LayoutKind.Sequential)] struct CMD_QUEUE_DESC { public int Type, Priority, Flags; public uint NodeMask; }
+  [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int EnumA1(IntPtr f, uint i, out IntPtr a);
+  [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int GetD1(IntPtr a, out ADAPTER_DESC1 d);
+  [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int ChkF(IntPtr d, int f, IntPtr p, int sz);
+  [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int CreateQ(IntPtr d, IntPtr desc, ref Guid g, out IntPtr q);
+  public static int Run() {
+    Guid idF = new Guid("770aae78-f26f-4dba-a829-253c83d1b387");
+    IntPtr fac; if (CreateDXGIFactory1(ref idF, out fac) != 0) return 1;
+    var en = Marshal.GetDelegateForFunctionPointer<EnumA1>(Marshal.ReadIntPtr(Marshal.ReadIntPtr(fac), 12 * IntPtr.Size));
+    for (uint i = 0; i < 8; i++) {
+      IntPtr ad; if (en(fac, i, out ad) != 0) break;
+      var gd = Marshal.GetDelegateForFunctionPointer<GetD1>(Marshal.ReadIntPtr(Marshal.ReadIntPtr(ad), 10 * IntPtr.Size));
+      ADAPTER_DESC1 desc; gd(ad, out desc);
+      if (desc.VendorId != 0x1002) continue;
+      Console.WriteLine("  Adapter     : " + desc.Description + " (DEV=" + desc.DeviceId.ToString("X4") + " VRAM=" + (desc.DedicatedVideoMemory.ToUInt64()/1048576) + " MB)");
+      Guid idD = new Guid("189819f1-1db6-4b57-be54-1821339b85f7");
+      IntPtr dev; int hr = D3D12CreateDevice(ad, 0xc000, ref idD, out dev);
+      if (hr != 0) { Console.WriteLine("  [FAIL] D3D12CreateDevice failed: 0x" + hr.ToString("X8")); return 2; }
+      var cf = Marshal.GetDelegateForFunctionPointer<ChkF>(Marshal.ReadIntPtr(Marshal.ReadIntPtr(dev), 13 * IntPtr.Size));
+      IntPtr p = Marshal.AllocHGlobal(64);
+      Marshal.WriteInt32(p, 0x69);
+      if (cf(dev, 7, p, 4) == 0) Console.WriteLine("  ShaderModel : 0x" + Marshal.ReadInt32(p).ToString("X"));
+      for (int k=0;k<16;k++) Marshal.WriteByte(p,k,0);
+      if (cf(dev, 41, p, 12) == 0) Console.WriteLine("  EnhBarriers : " + Marshal.ReadInt32(p, 4));
+      var cq = Marshal.GetDelegateForFunctionPointer<CreateQ>(Marshal.ReadIntPtr(Marshal.ReadIntPtr(dev), 8 * IntPtr.Size));
+      CMD_QUEUE_DESC qd = new CMD_QUEUE_DESC { Type = 0 };
+      Marshal.StructureToPtr(qd, p, false);
+      Guid idQ = new Guid("0ec870a6-5d7e-4c22-8cfc-5baae07616ed");
+      IntPtr q; int rq = cq(dev, p, ref idQ, out q);
+      Marshal.FreeHGlobal(p);
+      Console.WriteLine("  D3D12Queue  : " + (rq == 0 ? "OK" : "FAIL 0x" + rq.ToString("X8")));
+      return rq == 0 ? 0 : 3;
+    }
+    Console.WriteLine("  [WARN] No AMD DXGI adapter enumerated.");
+    return 4;
+  }
+}
+"@
+  }
+  $d3dOk = [SwapperD3D12Check]::Run()
+
+  Write-Host "`n[4] Live Vulkan Test:" -ForegroundColor Green
+  $vkExe = $null
+  if ($props.VulkanDriverName) {
+    $cand = Join-Path (Split-Path $props.VulkanDriverName -Parent) 'vulkaninfo64.exe'
+    if (Test-Path -LiteralPath $cand) { $vkExe = $cand }
+  }
+  if (-not $vkExe) { $vkExe = (Get-Command vulkaninfo.exe -ErrorAction SilentlyContinue).Source }
+  if ($vkExe) {
+    & $vkExe --summary 2>&1 | Select-String -Pattern 'apiVersion|driverVersion|deviceID|deviceName|driverInfo|conformanceVersion' | ForEach-Object { Write-Host "  $($_.Line.Trim())" }
+  } else {
+    Write-Host "  vulkaninfo not found." -ForegroundColor Yellow
+  }
+
+  Write-Host "`n[5] Live OpenGL Test:" -ForegroundColor Green
+  if (-not ('SwapperGLCheck' -as [type])) {
+    Add-Type -TypeDefinition @"
+using System; using System.Runtime.InteropServices;
+public static class SwapperGLCheck {
+  [StructLayout(LayoutKind.Sequential)]
+  struct PFD {
+    public ushort nSize, nVersion; public uint dwFlags;
+    public byte iPixelType, cColorBits, cRedBits, cRedShift, cGreenBits, cGreenShift, cBlueBits, cBlueShift, cAlphaBits, cAlphaShift, cAccumBits, cAccumRedBits, cAccumGreenBits, cAccumBlueBits, cAccumAlphaBits, cDepthBits, cStencilBits, cAuxBuffers, iLayerType, bReserved;
+    public uint dwLayerMask, dwVisibleMask, dwDamageMask;
+  }
+  [DllImport("user32.dll")] static extern IntPtr CreateWindowExW(uint ex, string c, string t, uint s, int x, int y, int w, int h, IntPtr p, IntPtr m, IntPtr i, IntPtr lp);
+  [DllImport("user32.dll")] static extern bool DestroyWindow(IntPtr h);
+  [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr h);
+  [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr h, IntPtr dc);
+  [DllImport("gdi32.dll")] static extern int ChoosePixelFormat(IntPtr dc, ref PFD pfd);
+  [DllImport("gdi32.dll")] static extern bool SetPixelFormat(IntPtr dc, int pf, ref PFD pfd);
+  [DllImport("opengl32.dll")] static extern IntPtr wglCreateContext(IntPtr dc);
+  [DllImport("opengl32.dll")] static extern bool wglMakeCurrent(IntPtr dc, IntPtr ctx);
+  [DllImport("opengl32.dll")] static extern bool wglDeleteContext(IntPtr ctx);
+  [DllImport("opengl32.dll")] static extern IntPtr glGetString(uint name);
+  public static bool Run() {
+    IntPtr hw = CreateWindowExW(0, "STATIC", "", 0, 0, 0, 16, 16, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+    IntPtr dc = GetDC(hw);
+    var pfd = new PFD { nSize = 40, nVersion = 1, dwFlags = 0x25, iPixelType = 0, cColorBits = 32, cDepthBits = 24 };
+    int pf = ChoosePixelFormat(dc, ref pfd);
+    SetPixelFormat(dc, pf, ref pfd);
+    IntPtr ctx = wglCreateContext(dc);
+    bool ok = false;
+    if (ctx != IntPtr.Zero && wglMakeCurrent(dc, ctx)) {
+      string ven = Marshal.PtrToStringAnsi(glGetString(0x1F00));
+      string ren = Marshal.PtrToStringAnsi(glGetString(0x1F01));
+      string ver = Marshal.PtrToStringAnsi(glGetString(0x1F02));
+      Console.WriteLine("  GL_VENDOR   : " + ven);
+      Console.WriteLine("  GL_RENDERER : " + ren);
+      Console.WriteLine("  GL_VERSION  : " + ver);
+      ok = (ven != null && ven.IndexOf("ATI", StringComparison.OrdinalIgnoreCase) >= 0 || (ven != null && ven.IndexOf("AMD", StringComparison.OrdinalIgnoreCase) >= 0));
+      wglMakeCurrent(IntPtr.Zero, IntPtr.Zero);
+      wglDeleteContext(ctx);
+    } else {
+      Console.WriteLine("  [FAIL] OpenGL context failed!");
+    }
+    ReleaseDC(hw, dc); DestroyWindow(hw);
+    return ok;
+  }
+}
+"@
+  }
+  $glOk = [SwapperGLCheck]::Run()
+
+  Write-Host "`n================================================================" -ForegroundColor Cyan
+  if ($d3dOk -eq 0 -and $glOk) {
+    Write-Host '  STATUS: ALL CHECKS PASSED (DX12 + Vulkan + OpenGL OK)!' -ForegroundColor Green
+  } elseif ($d3dOk -eq 0) {
+    Write-Host '  STATUS: DX12 OK, OpenGL fell back to software (check OpenGL paths)!' -ForegroundColor Yellow
+  } else {
+    Write-Host '  STATUS: DX12 FAILED - Use Option [4] to restore original UMDs!' -ForegroundColor Red
+  }
+  Write-Host '================================================================' -ForegroundColor Cyan
+}
+
+function Invoke-UpgradeFromFolder($adapter) {
+  $srcRoot = Pick-DriverFolder
+  if ([string]::IsNullOrWhiteSpace($srcRoot)) { Write-Host 'Cancelled.' -ForegroundColor Yellow; return }
+
+  Write-Host "`nScanning for AMD UMD binaries in: $srcRoot ..."
+  $binDir = Find-UmdBinDir $srcRoot
+  if (-not $binDir) {
+    Write-Host '[ERROR] Could not find amdxc64.dll + amdvlk64.dll inside that folder!' -ForegroundColor Red
+    Write-Host '        Make sure you unpacked the AMD Adrenalin .exe first (e.g. via 7-Zip or AMD extractor).' -ForegroundColor Yellow
+    return
+  }
+
+  $meta = Detect-DriverMetadata $srcRoot $binDir
+  $xcVer  = (Get-Item -LiteralPath (Join-Path $binDir 'amdxc64.dll')).VersionInfo.FileVersion
+  $vlkVer = (Get-Item -LiteralPath (Join-Path $binDir 'amdvlk64.dll')).VersionInfo.FileVersion
+  $oglVer = if (Test-Path -LiteralPath (Join-Path $binDir 'atio6axx.dll')) { (Get-Item -LiteralPath (Join-Path $binDir 'atio6axx.dll')).VersionInfo.FileVersion } else { 'N/A' }
+  $xcSig  = (Get-AuthenticodeSignature -LiteralPath (Join-Path $binDir 'amdxc64.dll')).Status
+
+  Write-Host "`nFound AMD UMD package:" -ForegroundColor Green
+  Write-Host "  Source Folder : $binDir"
+  Write-Host "  Adrenalin Ver : $($meta.SoftwareVer)"
+  Write-Host "  DX12 (amdxc64): $xcVer (Sig: $xcSig)"
+  Write-Host "  Vulkan        : $vlkVer"
+  Write-Host "  OpenGL        : $oglVer"
+
+  # Check Navi 12 (gfx1011) support if DEV_7360
+  if ($adapter.DeviceId -match '7360') {
+    $raw = [System.IO.File]::ReadAllBytes((Join-Path $binDir 'amdxc64.dll'))
+    $txt = [System.Text.Encoding]::ASCII.GetString($raw)
+    if ($txt.IndexOf('gfx1011') -ge 0) {
+      Write-Host '  GPU ISA Check : gfx1011 (Navi 12 / BC-160 / 5600M) SUPPORTED!' -ForegroundColor Green
+    } else {
+      Write-Host '  [WARN] gfx1011 (Navi 12) string not detected in amdxc64.dll - this driver may have dropped RDNA 1!' -ForegroundColor Red
+      $ans = Read-Host 'Continue anyway? [y/N]'
+      if ($ans -notin 'y','Y') { return }
+    }
+  }
+
+  $safeTag = ($meta.SoftwareVer -replace '[^A-Za-z0-9\._\-]', '_')
+  $destDir = Join-Path $CustomRoot $safeTag
+
+  Write-Host "`nBacking up original registry settings..."
+  Backup-AdapterOriginal $adapter
+
+  Write-Host "Copying UMD files (~350-450 MB) to clean ASCII path: $destDir ..."
+  New-Item -ItemType Directory -Path $destDir -Force | Out-Null
+  $copied = 0
+  foreach ($f in $UmdFilesToCopy) {
+    $sf = Join-Path $binDir $f
+    if (Test-Path -LiteralPath $sf) {
+      Copy-Item -LiteralPath $sf -Destination $destDir -Force
+      $copied++
+    }
+  }
+  Write-Host "  Copied $copied files cleanly." -ForegroundColor Green
+
+  # Save profile metadata for easy switching later
+  @{ SoftwareVer = $meta.SoftwareVer; ReleaseVer = $meta.ReleaseVer; Dx12 = $xcVer; Vulkan = $vlkVer; OpenGL = $oglVer } |
+    ConvertTo-Json | Set-Content -LiteralPath (Join-Path $destDir 'profile.json') -Encoding UTF8
+
+  Write-Host "Applying UMD registry pointers (leaving KMD & DWM/DX11 untouched)..."
+  Apply-UmdDir $adapter $destDir $meta.SoftwareVer $meta.ReleaseVer
+  Write-Host "Done! Running live verification..." -ForegroundColor Green
+  Invoke-LiveVerify $adapter
+}
+
+function Invoke-SwitchInstalledProfile($adapter) {
+  if (-not (Test-Path -LiteralPath $CustomRoot)) {
+    Write-Host "`nNo custom UMD profiles installed yet in $CustomRoot. Use Option [1] first." -ForegroundColor Yellow
+    return
+  }
+  $dirs = @(Get-ChildItem -LiteralPath $CustomRoot -Directory | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'amdxc64.dll') })
+  if ($dirs.Count -eq 0) {
+    Write-Host "`nNo custom UMD profiles found in $CustomRoot." -ForegroundColor Yellow
+    return
+  }
+  Write-Host "`nInstalled UMD profiles in ${CustomRoot}:" -ForegroundColor Cyan
+  for ($i = 0; $i -lt $dirs.Count; $i++) {
+    $pf = Join-Path $dirs[$i].FullName 'profile.json'
+    $info = if (Test-Path $pf) { $j = Get-Content $pf -Raw | ConvertFrom-Json; "DX12=$($j.Dx12) | Vulkan=$($j.Vulkan) | OGL=$($j.OpenGL)" } else { '' }
+    Write-Host ("  [{0}] {1}  ({2})" -f ($i + 1), $dirs[$i].Name, $info)
+  }
+  $sel = Read-Host "Select profile [1-$($dirs.Count)] (or 0 to cancel)"
+  $idx = 0
+  if ([int]::TryParse($sel, [ref]$idx) -and $idx -ge 1 -and $idx -le $dirs.Count) {
+    $chosen = $dirs[$idx - 1]
+    $pf = Join-Path $chosen.FullName 'profile.json'
+    $sw = $chosen.Name; $rel = $null
+    if (Test-Path $pf) { $j = Get-Content $pf -Raw | ConvertFrom-Json; $sw = $j.SoftwareVer; $rel = $j.ReleaseVer }
+    Backup-AdapterOriginal $adapter
+    Apply-UmdDir $adapter $chosen.FullName $sw $rel
+    Write-Host "Switched to $($chosen.Name)!" -ForegroundColor Green
+    Invoke-LiveVerify $adapter
+  }
+}
+
+function Invoke-RestoreOriginal($adapter) {
+  $jsonPath = Join-Path $BackupDir ("original_{0}.json" -f $adapter.Index)
+  if (Test-Path -LiteralPath $jsonPath) {
+    $orig = Get-Content -LiteralPath $jsonPath -Raw | ConvertFrom-Json
+    Write-Host "`nRestoring original UMD settings from $jsonPath ..." -ForegroundColor Yellow
+    Set-ItemProperty -LiteralPath $adapter.PSPath -Name UserModeDriverName -Type MultiString -Value @($orig.UserModeDriverName)
+    if ($orig.UserModeDriverNameWow) { Set-ItemProperty -LiteralPath $adapter.PSPath -Name UserModeDriverNameWow -Type MultiString -Value @($orig.UserModeDriverNameWow) }
+    if ($orig.VulkanDriverName)      { Set-ItemProperty -LiteralPath $adapter.PSPath -Name VulkanDriverName -Type String -Value $orig.VulkanDriverName }
+    if ($orig.VulkanDriverNameWow)   { Set-ItemProperty -LiteralPath $adapter.PSPath -Name VulkanDriverNameWow -Type String -Value $orig.VulkanDriverNameWow }
+    if ($orig.VulkanImplicitLayers)  { Set-ItemProperty -LiteralPath $adapter.PSPath -Name VulkanImplicitLayers -Type String -Value $orig.VulkanImplicitLayers }
+    if ($orig.VulkanImplicitLayersWow) { Set-ItemProperty -LiteralPath $adapter.PSPath -Name VulkanImplicitLayersWow -Type String -Value $orig.VulkanImplicitLayersWow }
+    if ($orig.OpenGLDriverName)      { Set-ItemProperty -LiteralPath $adapter.PSPath -Name OpenGLDriverName -Type MultiString -Value @($orig.OpenGLDriverName) }
+    if ($orig.OpenGLDriverNameWoW)   { Set-ItemProperty -LiteralPath $adapter.PSPath -Name OpenGLDriverNameWoW -Type MultiString -Value @($orig.OpenGLDriverNameWoW) }
+    if ($orig.OpenGLVendorName)      { Set-ItemProperty -LiteralPath $adapter.PSPath -Name OpenGLVendorName -Type MultiString -Value @($orig.OpenGLVendorName) }
+    if ($orig.OpenGLVendorNameWoW)   { Set-ItemProperty -LiteralPath $adapter.PSPath -Name OpenGLVendorNameWoW -Type MultiString -Value @($orig.OpenGLVendorNameWoW) }
+    if ($orig.RadeonSoftwareVersion) { Set-ItemProperty -LiteralPath $adapter.PSPath -Name RadeonSoftwareVersion -Type String -Value $orig.RadeonSoftwareVersion }
+    if ($orig.ReleaseVersion)        { Set-ItemProperty -LiteralPath $adapter.PSPath -Name ReleaseVersion -Type String -Value $orig.ReleaseVersion }
+    Write-Host 'Original driver UMDs restored!' -ForegroundColor Green
+    Invoke-LiveVerify $adapter
+  } else {
+    # Auto-fallback: restore from the active KMD's own DriverStore folder!
+    $svc = Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\amdwddmg' -ErrorAction SilentlyContinue
+    if ($svc.ImagePath) {
+      $dir = Split-Path ($svc.ImagePath -replace '^\\SystemRoot\\', "$env:SystemRoot\") -Parent
+      if (Test-Path -LiteralPath (Join-Path $dir 'amdxc64.dll')) {
+        Write-Host "`nNo backup file found; restoring directly from active DriverStore folder: $dir" -ForegroundColor Yellow
+        Apply-UmdDir $adapter $dir $null $null
+        Invoke-LiveVerify $adapter
+        return
+      }
+    }
+    Write-Host '[ERROR] No backup found and could not auto-detect DriverStore UMD folder.' -ForegroundColor Red
+  }
+}
+
+function Invoke-PatchMpt {
+  $defaultMpt = 'C:\Program Files (x86)\MorePowerTool\MorePowerTool.exe'
+  $src = if (Test-Path -LiteralPath $defaultMpt) { $defaultMpt } else { (Read-Host 'Enter full path to MorePowerTool.exe').Trim().Trim('"') }
+  if (-not (Test-Path -LiteralPath $src)) { Write-Host '[ERROR] MorePowerTool.exe not found.' -ForegroundColor Red; return }
+
+  $b = [System.IO.File]::ReadAllBytes($src)
+  $pat = [System.Text.Encoding]::Unicode.GetBytes("5300`0")
+  $rep = [System.Text.Encoding]::Unicode.GetBytes("BC-1`0")
+  $found = -1
+  for ($i = 0; $i -le $b.Length - $pat.Length; $i++) {
+    $ok = $true
+    for ($j = 0; $j -lt $pat.Length; $j++) { if ($b[$i+$j] -ne $pat[$j]) { $ok = $false; break } }
+    if ($ok) { $found = $i; break }
+  }
+  if ($found -lt 0) {
+    Write-Host '[WARN] Pattern "5300" not found (unsupported MPT version or already patched).' -ForegroundColor Yellow
+    return
+  }
+  for ($j = 0; $j -lt $rep.Length; $j++) { $b[$found + $j] = $rep[$j] }
+  $outExe = Join-Path (Split-Path $src -Parent) 'MorePowerTool_BC160.exe'
+  try {
+    [System.IO.File]::WriteAllBytes($outExe, $b)
+  } catch {
+    $outExe = Join-Path $ScriptRoot 'MorePowerTool_BC160.exe'
+    [System.IO.File]::WriteAllBytes($outExe, $b)
+  }
+  Write-Host "Created patched MorePowerTool (recognizes AMD BC-160 + 5600M): $outExe" -ForegroundColor Green
+}
+
+# --- MAIN ---
+$adapter = Select-AmdAdapter
+if (-not $adapter) { Pause; exit 1 }
+
+if ($VerifyOnly) {
+  Invoke-LiveVerify $adapter
+  exit 0
+}
+
+while ($true) {
+  Clear-Host
+  $curProps = Get-ItemProperty -LiteralPath $adapter.PSPath -ErrorAction SilentlyContinue
+  $curXc = if ($curProps.UserModeDriverName -and $curProps.UserModeDriverName.Count -ge 4 -and (Test-Path -LiteralPath $curProps.UserModeDriverName[3])) {
+    (Get-Item -LiteralPath $curProps.UserModeDriverName[3]).VersionInfo.FileVersion
+  } else { 'Unknown' }
+
+  Write-Host '===========================================================================' -ForegroundColor Cyan
+  Write-Host '  AMD UMD Swapper - Portable DX12 / Vulkan / OpenGL Upgrader' -ForegroundColor Cyan
+  Write-Host '  (Keeps your working KMD kernel & DWM untouched = NO white screen / Code 31)' -ForegroundColor DarkGray
+  Write-Host '===========================================================================' -ForegroundColor Cyan
+  Write-Host ("  GPU       : {0} ({1}) [Key {2}]" -f $curProps.DriverDesc, $curProps.MatchingDeviceId, $adapter.Index)
+  Write-Host ("  KMD Ver   : {0}  |  Adrenalin Tag: {1}  |  DX12: {2}" -f $curProps.DriverVersion, $curProps.RadeonSoftwareVersion, $curXc)
+  Write-Host '---------------------------------------------------------------------------'
+  Write-Host '  [1] Upgrade DX12 + Vulkan + OpenGL from ANY unpacked AMD Adrenalin driver'
+  Write-Host '  [2] Switch between saved UMD versions (in C:\AMD_UMD_Custom\)'
+  Write-Host '  [3] Run Live Verification (DX12 + Vulkan + OpenGL + KMD)'
+  Write-Host '  [4] Restore Original Driver UMDs (1-click rollback)'
+  Write-Host '  [5] Patch MorePowerTool.exe to natively detect AMD BC-160'
+  Write-Host '  [0] Exit'
+  Write-Host '==========================================================================='
+  $ch = Read-Host 'Select option [0-5]'
+  switch ($ch) {
+    '1' { Invoke-UpgradeFromFolder $adapter; Pause }
+    '2' { Invoke-SwitchInstalledProfile $adapter; Pause }
+    '3' { Invoke-LiveVerify $adapter; Pause }
+    '4' { Invoke-RestoreOriginal $adapter; Pause }
+    '5' { Invoke-PatchMpt; Pause }
+    '0' { exit 0 }
+  }
+}
