@@ -1,103 +1,123 @@
 # AMD UMD Swapper (BC-160 / Radeon Pro 5600M / Navi 12)
 
-> **Modern DirectX 12, Vulkan 1.4, and OpenGL 4.6 on top of your working AMD kernel (`22.10` / `30.0.x`) — without white screens, Code 31, or Test Signing.**
+> **Modern DirectX 12, Vulkan 1.4, OpenGL 4.6, AND full AMD Software: Adrenalin Edition + Native ReLive (Record & Stream) on top of your working AMD kernel (`22.10` / `30.0.x`) — without white screens, Code 31, or Test Signing.**
 
-[🇷🇺 Русский](#-русский) | [🇬🇧 English](#-english)
+[![Telegram](https://img.shields.io/badge/Telegram-@Ex1zeQuat-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/Ex1zeQuat)
+[![Release](https://img.shields.io/github/v/release/Ex1ze4456/AMD-UMD-Swapper?style=for-the-badge&color=red)](https://github.com/Ex1ze4456/AMD-UMD-Swapper/releases/latest)
+
+[🇷🇺 Русский](#-русский) | [🇬🇧 English](#-english) | [📢 Telegram (@Ex1zeQuat)](https://t.me/Ex1zeQuat)
 
 ---
 
 ## 🇷🇺 Русский
 
+### 📢 Соцсети и обновления
+- **Telegram-канал автора:** [@Ex1zeQuat](https://t.me/Ex1zeQuat) — следите за новыми версиями, тестами на **AMD BC-160** и гайдами!
+
+### ✨ Что нового в v1.1.0
+- **Полная поддержка AMD Software: Adrenalin Edition + нативная запись ReLive (Запись и трансляция)** — пункт **`[6]` → `[1]`** «всё-в-одном» (и автоматическое предложение сразу после пункта `[1]`):
+  - Извлекает и ставит `ccc-next64.msi` + `amddvr64.msi` напрямую с флагом `LAUNCHED_FROM_CIM=1`, полностью обходя блокировку `REV_C7` в `amddvr64.json`.
+  - Автоматически синхронизирует пользовательские библиотеки **`atiadlxx.dll` / `amdadlx64.dll`** (и 32-битные `atiadlxy` / `amdadlx32`) из выбранного драйвера — это устраняет тихий краш нового Adrenalin (`0xC0000005`) на старте и работает безопасно даже при запущенном MSI Afterburner / RTSS.
+  - Разблокирует DVR/ReLive GUID в реестре (`091577a6-...`, `e8bed19f-...`), чистит битые ключи `CN` и чисто запускает Adrenalin + ReLive (`AMDRSServ` + `amdow`).
+- **Нативный Проводник Windows 10/11 по нажатию `Enter`:** больше не нужно копировать и вставлять пути вручную — достаточно нажать `Enter`, и откроется современное окно Проводника (`IFileOpenDialog`) поверх консоли.
+- **Полный откат в 1 клик (пункт `[4]`):** теперь восстанавливает не только исходные ветки реестра UMD, но и исходные `atiadlxx` / `amdadlx64` из автоматического бэкапа (`C:\AMD_UMD_Custom\Backup_Sys32_ADL\`).
+
 ### Зачем это нужно?
-На видеокартах **AMD BC-160** (с распаянным видеовыходом) и **AMD Radeon Pro 5600M** (**Navi 12 / `DEV_7360`**, HBM2) все официальные и модифицированные ядра драйвера AMD новее ветки `22.10` (то есть `31.0.x` / `32.0.x`, WDDM 3.1/3.2) вызывают **белый экран с курсором** при выводе изображения.
+На видеокартах **AMD BC-160** (с распаянным видеовыходом) и **AMD Radeon Pro 5600M** (**Navi 12 / `DEV_7360`**, HBM2) все официальные и модифицированные ядра драйвера AMD новее ветки `22.10` (`31.0.x` / `32.0.x`, WDDM 3.1/3.2) вызывают **белый экран с курсором** при выводе изображения.
 
-Из-за этого приходится сидеть на стабильном WHQL-ядре **22.10 (`30.0.21030.1003`)** (например, из R.ID / Amernime). Проблема в том, что вместе со старым ядром ставятся устаревшие user-mode библиотеки **DX12 (`amdxc64.dll`)**, **Vulkan (`amdvlk64.dll`)** и **OpenGL (`atio6axx.dll`)** образца 2022–2023 года — из-за чего:
+Из-за этого приходится сидеть на стабильном WHQL-ядре **22.10 (`30.0.21030.1003`)** (например, из R.ID / Amernime). Проблема в том, что со старым ядром ставятся устаревшие user-mode библиотеки **DX12 (`amdxc64.dll`)**, **Vulkan (`amdvlk64.dll`)**, **OpenGL (`atio6axx.dll`)** образца 2022–2023 года и не ставится **AMD ReLive** (ревизия `REV_C7` отсутствует в белом списке `amddvr64.json`) — из-за чего:
 - вылетают современные игры (новые **Resident Evil**, **Forza**, **TLOU Part II** и др.);
-- теряется заметная часть FPS из-за старого компилятора шейдеров.
+- теряется заметная часть FPS из-за старого компилятора шейдеров;
+- отсутствует современный **Adrenalin + нативная запись ReLive** с аппаратным кодированием VCN 2.0.
 
-**AMD UMD Swapper** решает эту проблему: берёт **только user-mode графику (DX12 + Vulkan + OpenGL)** из **любого свежего официального драйвера AMD Adrenalin** (например, для RX 5700 XT) и аккуратно подключает её поверх вашего уже работающего ядра.
+**AMD UMD Swapper** решает всё это: берёт **user-mode графику (DX12 + Vulkan + OpenGL)** и **свежий Adrenalin UI + ReLive + ADL/ADLX** из **любого свежего официального драйвера AMD Adrenalin** (например, для RX 5700 XT) и аккуратно подключает поверх вашего уже работающего ядра `2210`.
 
-### Что даёт и почему это безопасно
+### Что меняется и почему это безопасно
 | Компонент | Что делает утилита | Результат |
 |---|---|---|
-| **Ядро (`amdkmdag.sys`)** | **Не трогается** | Никакого белого экрана и ошибки **Код 31** |
+| **Ядро (`amdkmdag.sys`)** | **Не трогается** | Никакого белого экрана, BSOD и ошибки **Код 31** |
 | **DX11 / DWM (`amdxx64.dll`)** | **Не трогается** | Рабочий стол Windows 10/11 остаётся 100% стабильным |
 | **DirectX 12 (`amdxc64/32.dll` + `amdxcffx64.dll`)** | Обновляется из свежего Adrenalin | Актуальный компилятор шейдеров, **Shader Model 6.8**, **Enhanced Barriers**, заметный прирост FPS |
 | **Vulkan (`amdvlk64/32.dll`)** | Обновляется из свежего Adrenalin | **Vulkan 1.4.x** (например `1.4.315` в Adrenalin `26.11.2`) |
 | **OpenGL (`atio6axx/atig6pxx`)** | Обновляется парой через ASCII-путь `C:\AMD_UMD_Custom\` | Полный **OpenGL 4.6** без багов с кириллицей в пути |
-| **Test Signing / Secure Boot** | **Не требуется** | Все DLL имеют оригинальную цифровую подпись AMD, античиты и Secure Boot работают штатно |
+| **AMD Adrenalin + Native ReLive** | Ставит `ccc-next64.msi` + `amddvr64.msi` (`LAUNCHED_FROM_CIM=1`), синхронизирует `atiadlxx`/`amdadlx64`, включает DVR GUID | Свежий **Adrenalin** с рабочей вкладкой **«Запись и трансляция»** (ReLive) |
+| **Test Signing / Secure Boot** | **Не требуется** | Все DLL сохраняют оригинальную цифровую подпись AMD; Secure Boot, BitLocker и античиты работают штатно |
 
-### Основные возможности
-- Автопоиск видеокарты AMD в реестре (поддержка нескольких GPU).
-- Автопоиск нужных DLL внутри любой распакованной папки драйвера AMD + проверка поддержки архитектуры `gfx1011` (Navi 12).
-- Автоматическое копирование только нужных библиотек (~350–450 МБ вместо 2.6 ГБ) в `C:\AMD_UMD_Custom\<версия>\` — исходный распакованный драйвер потом можно удалить.
-- Автоматический бэкап исходного состояния реестра в `Backup\` и **откат в 1 клик**.
-- Мгновенное переключение между несколькими сохранёнными версиями UMD без переустановки драйвера.
-- Встроенный **живой тест** `DirectX 12` (`D3D12CreateDevice`, `ShaderModel`, `EnhancedBarriers`, `CreateCommandQueue`), `Vulkan` (`vulkaninfo`) и `OpenGL` (`wglCreateContext`).
-- **Бонус:** встроенный патчер **`MorePowerTool.exe` → `MorePowerTool_BC160.exe`** (пункт `[5]`), чтобы MorePowerTool нативно видел `AMD BC-160` в выпадающем списке без ручных `.reg` файлов.
-
-### Установка (3 шага)
-1. Убедитесь, что у вас уже установлен рабочий базовый драйвер с картинкой (например, R.ID с ядром `2210` / `30.0.21030.1003`).
-2. Скачайте **свежий официальный драйвер AMD Adrenalin** (например, для **RX 5700 XT** — та же архитектура RDNA 1) и **распакуйте `.exe` архиватором 7-Zip** в любую папку (*устанавливать его не нужно!*).
-3. Запустите **`AMD_UMD_Swapper.bat`** (сам запросит права Администратора):
-   - Выберите **`[1]`** и укажите распакованную папку драйвера (или просто нажмите `Enter`, чтобы выбрать в окне Проводника).
-   - Дождитесь копирования и проверьте результат встроенного теста — должно показать `ALL CHECKS PASSED (DX12 + Vulkan + OpenGL OK)!`.
-   - *Рекомендуется:* перед запуском игр сбросить кэш шейдеров в AMD Adrenalin (*Игры → Видеокарта → Сбросить кэш шейдеров*).
+### Пошаговая инструкция (4 простых шага)
+1. **Базовый драйвер:** убедитесь, что у вас уже установлен рабочий драйвер с изображением (например, R.ID с ядром `2210` / `30.0.21030.1003`).
+2. **Свежий драйвер AMD:** скачайте последний официальный драйвер AMD Adrenalin (например, для **RX 5700 XT** — та же архитектура RDNA 1) и **распакуйте `.exe` архиватором 7-Zip** в любую папку (*сам установщик запускать НЕ нужно!*).
+3. **Запуск утилиты:** скачайте и распакуйте `AMD-UMD-Swapper-v1.1.zip`, затем запустите **`AMD_UMD_Swapper.bat`** (сам запросит права Администратора):
+   - Выберите **`[1]`** и просто нажмите **`Enter`** — откроется Проводник Windows, выберите распакованную папку свежего драйвера.
+   - Утилита скопирует DX12 + Vulkan + OpenGL в `C:\AMD_UMD_Custom\<версия>\` и сразу прогонит живой тест — должно написать `ALL CHECKS PASSED (DX12 + Vulkan + OpenGL OK)!`.
+   - Сразу после этого скрипт предложит установить из этой же папки **полный AMD Adrenalin + Native ReLive + ADL/ADLX** — нажмите **`Y`** (или сделайте это отдельно в любое время через **`[6]` → `[1]`**).
+4. **Финальный штрих:**
+   - Сбросьте кэш шейдеров в Adrenalin (*Игры → Видеокарта → Сбросить кэш шейдеров*), чтобы игры пересобрали шейдеры на новом компиляторе.
+   - Если вкладка *«Запись и трансляция»* не появилась сразу — сделайте 1 перезагрузку ПК.
+   - *Бонус:* пункт **`[5]`** патчит `MorePowerTool.exe` → `MorePowerTool_BC160.exe`, чтобы MorePowerTool нативно определял `AMD BC-160` без ручных `.reg` файлов.
 
 ### Меню утилиты
-- `[1]` — Обновить DX12 + Vulkan + OpenGL из любой распакованной папки драйвера AMD
+- `[1]` — Обновить DX12 + Vulkan + OpenGL из любой распакованной папки драйвера AMD *(+ быстрое предложение поставить Adrenalin + ReLive)*
 - `[2]` — Переключиться между сохранёнными версиями UMD в `C:\AMD_UMD_Custom\`
 - `[3]` — Запустить живую проверку KMD + DX12 + Vulkan + OpenGL
-- `[4]` — Вернуть исходные библиотеки драйвера (откат в 1 клик)
+- `[4]` — Вернуть исходные библиотеки драйвера и исходные `ADL/ADLX` (полный откат в 1 клик)
 - `[5]` — Пропатчить `MorePowerTool.exe` для нативного определения `AMD BC-160`
+- `[6]` — Установить / включить **AMD Adrenalin + Native ReLive (Запись и трансляция)** + синхронизацию `ADL/ADLX`
 
 ---
 
 ## 🇬🇧 English
 
+### 📢 Socials & Updates
+- **Author's Telegram Channel:** [@Ex1zeQuat](https://t.me/Ex1zeQuat) — follow for releases, **AMD BC-160** benchmarks, and guides!
+
+### ✨ What's New in v1.1.0
+- **Full AMD Software: Adrenalin Edition + Native ReLive (Record & Stream) Support** — All-in-One installer via Option **`[6]` → `[1]`** (also offered right after Option `[1]`):
+  - Extracts and force-installs `ccc-next64.msi` + `amddvr64.msi` with `LAUNCHED_FROM_CIM=1`, bypassing AMD's `REV_C7` block in `amddvr64.json`.
+  - Automatically syncs matching user-mode **`atiadlxx.dll` / `amdadlx64.dll`** (plus 32-bit `atiadlxy` / `amdadlx32`) from the driver package — fixing the silent `0xC0000005` startup crash on modern Adrenalin UIs, with safe locked-file handling for MSI Afterburner / RTSS.
+  - Unlocks ReLive/DVR registry GUIDs (`091577a6-...`, `e8bed19f-...`), cleans corrupted `CN` keys, and cleanly launches Adrenalin + ReLive (`AMDRSServ` + `amdow`).
+- **Native Windows 10/11 Explorer Folder Picker on `Enter`:** press `Enter` at any folder/file prompt to open the modern Windows Explorer dialog (`IFileOpenDialog`) right on top of the console (drag-and-drop and manual paste still work too).
+- **Complete 1-Click Rollback (Option `[4]`):** now restores both original registry UMD paths and backed-up `atiadlxx` / `amdadlx64` DLLs (`C:\AMD_UMD_Custom\Backup_Sys32_ADL\`).
+
 ### Why does this exist?
 On **AMD BC-160** (with soldered video output) and **AMD Radeon Pro 5600M** (**Navi 12 / `DEV_7360`**, HBM2), every AMD kernel-mode display driver newer than branch `22.10` (`31.0.x` / `32.0.x`, WDDM 3.1/3.2) triggers a **solid white screen with a movable cursor** on primary display scanout.
 
-Users are forced to stay on the stable WHQL **22.10 (`30.0.21030.1003`)** kernel (e.g., via R.ID / Amernime). However, pairing that kernel with legacy packages leaves you stuck on outdated 2022–2023 **DX12 (`amdxc64.dll`)**, **Vulkan (`amdvlk64.dll`)**, and **OpenGL (`atio6axx.dll`)** user-mode libraries, causing:
+Users are forced to stay on the stable WHQL **22.10 (`30.0.21030.1003`)** kernel (e.g., via R.ID / Amernime). However, legacy packages leave you stuck on outdated 2022–2023 **DX12 (`amdxc64.dll`)**, **Vulkan (`amdvlk64.dll`)**, and **OpenGL (`atio6axx.dll`)** libraries, and AMD's installer silently skips **ReLive (`amddvr64.msi`)** because `REV_C7` is missing from `amddvr64.json`. This causes:
 - Crashes in modern titles (recent **Resident Evil**, **Forza**, **TLOU Part II**, etc.);
-- Significantly lower gaming performance due to an outdated shader compiler.
+- Lower gaming FPS due to an outdated shader compiler;
+- Missing modern **Adrenalin UI + Native ReLive hardware recording** despite the GPU's VCN 2.0 encoder being fully functional.
 
-**AMD UMD Swapper** extracts **only the user-mode graphics stack (DX12 + Vulkan + OpenGL)** from **any unpacked official AMD Adrenalin driver** (such as RX 5700 XT) and binds it cleanly on top of your already-working kernel.
+**AMD UMD Swapper** extracts the **user-mode graphics stack (DX12 + Vulkan + OpenGL)** and **full modern Adrenalin UI + Native ReLive + ADL/ADLX** from **any unpacked official AMD Adrenalin driver** (such as RX 5700 XT) and binds them cleanly on top of your already-working `2210` kernel.
 
 ### How it works & why it's safe
 | Component | Action | Result |
 |---|---|---|
-| **Kernel (`amdkmdag.sys`)** | **Untouched** | Zero risk of white screen or **Code 31** |
+| **Kernel (`amdkmdag.sys`)** | **Untouched** | Zero risk of white screen, boot BSOD, or **Code 31** |
 | **DX11 / DWM (`amdxx64.dll`)** | **Untouched** | Windows 10/11 desktop composition stays 100% stable |
 | **DirectX 12 (`amdxc64/32.dll` + `amdxcffx64.dll`)** | Upgraded from latest Adrenalin | Modern shader compiler, **Shader Model 6.8**, **Enhanced Barriers**, higher FPS |
 | **Vulkan (`amdvlk64/32.dll`)** | Upgraded from latest Adrenalin | **Vulkan 1.4.x** (e.g. `1.4.315` from Adrenalin `26.11.2`) |
 | **OpenGL (`atio6axx/atig6pxx`)** | Upgraded as a matched pair in ASCII path `C:\AMD_UMD_Custom\` | Full **OpenGL 4.6** without non-ASCII path loader bugs |
-| **Test Signing / Secure Boot** | **Not required** | All DLLs retain original AMD Authenticode signatures; Secure Boot & anti-cheats stay happy |
+| **AMD Adrenalin + Native ReLive** | Installs `ccc-next64.msi` + `amddvr64.msi` (`LAUNCHED_FROM_CIM=1`), syncs `atiadlxx`/`amdadlx64`, unlocks DVR GUIDs | Full modern **Adrenalin UI + Native ReLive (Record & Stream)** on KMD `2210` |
+| **Test Signing / Secure Boot** | **Not required** | All DLLs retain original AMD Authenticode signatures; Secure Boot, BitLocker & anti-cheats stay happy |
 
-### Features
-- Automatic AMD GPU detection in Windows Registry (with multi-GPU selector).
-- Automatic discovery of UMD binaries inside any extracted AMD Adrenalin directory + `gfx1011` (Navi 12) ISA presence check.
-- Copies only the required UMD files (~350–450 MB instead of 2.6 GB) to `C:\AMD_UMD_Custom\<version>\` — you can safely delete the extracted installer afterward.
-- Automatic first-run backup to `Backup\` and **1-click rollback**.
-- Instant switching between multiple saved UMD profiles without reinstalling drivers.
-- Built-in **live verification** for `DirectX 12` (`D3D12CreateDevice`, `ShaderModel`, `EnhancedBarriers`, `CreateCommandQueue`), `Vulkan` (`vulkaninfo`), and `OpenGL` (`wglCreateContext`).
-- **Bonus:** Built-in **`MorePowerTool.exe` → `MorePowerTool_BC160.exe` patcher** (Option `[5]`) so MorePowerTool natively lists `AMD BC-160` without manual `.reg` hacks.
-
-### Quick Start (3 Steps)
-1. Have a working base display driver installed (e.g., R.ID with `2210` / `30.0.21030.1003` kernel).
-2. Download the **latest official AMD Adrenalin driver** (e.g., for **RX 5700 XT**, same RDNA 1 generation) and **extract the `.exe` using 7-Zip** into any folder (*do not run the AMD installer!*).
-3. Run **`AMD_UMD_Swapper.bat`** (auto-elevates as Administrator):
-   - Choose **`[1]`** and point it to the extracted driver folder (or press `Enter` to browse via File Explorer).
-   - Verify the built-in live check reports `ALL CHECKS PASSED (DX12 + Vulkan + OpenGL OK)!`.
-   - *Recommended:* Reset your AMD Shader Cache before launching games so shaders recompile with the new DX12/Vulkan compiler.
+### Quick Start (4 Simple Steps)
+1. **Working Base Driver:** Have a working display driver installed (e.g., R.ID with `2210` / `30.0.21030.1003` kernel).
+2. **Latest Official Driver:** Download the latest official AMD Adrenalin driver (e.g., for **RX 5700 XT**, same RDNA 1 generation) and **extract the `.exe` using 7-Zip** into any folder (*do not run the AMD installer!*).
+3. **Run the Swapper:** Download & extract `AMD-UMD-Swapper-v1.1.zip`, then launch **`AMD_UMD_Swapper.bat`** (auto-elevates as Administrator):
+   - Choose **`[1]`** and press **`Enter`** to browse and select the extracted driver folder in Windows File Explorer.
+   - Confirm the built-in live check reports `ALL CHECKS PASSED (DX12 + Vulkan + OpenGL OK)!`.
+   - Accept the follow-up prompt (**`Y`**) to also install **full AMD Adrenalin + Native ReLive + ADL/ADLX** from the same folder (or run Option **`[6]` → `[1]`** anytime).
+4. **Final Touches:**
+   - Reset your AMD Shader Cache (*Gaming → Graphics → Reset Shader Cache*) so games recompile shaders with the new compiler.
+   - If *Record & Stream* doesn't appear immediately, reboot once.
+   - *Bonus:* Option **`[5]`** patches `MorePowerTool.exe` → `MorePowerTool_BC160.exe` so MorePowerTool natively detects `AMD BC-160` without manual `.reg` hacks.
 
 ### Requirements
 - Windows 10 / Windows 11 (64-bit)
 - Any already-installed working AMD display driver (WDDM 3.0+ recommended)
-- No third-party dependencies (pure PowerShell + Windows native APIs)
+- No third-party dependencies (pure PowerShell + Windows native APIs; uses built-in CNext `7z.exe` or 7-Zip to unpack `ccc2_install.exe`)
 
 ### Disclaimer
-Use at your own risk. This tool modifies display adapter user-mode registry pointers (`UserModeDriverName`, `VulkanDriverName`, `OpenGLDriverName`, `OpenGLVendorName`) and backs up your original configuration before making any changes. All AMD driver binaries remain property of Advanced Micro Devices, Inc. and are **not** redistributed in this repository.
+Use at your own risk. This tool modifies display adapter user-mode registry pointers (`UserModeDriverName`, `VulkanDriverName`, `OpenGLDriverName`, `OpenGLVendorName`), optional DVR/ReLive flags, and user-mode ADL/ADLX libraries, automatically backing up your original configuration before making any changes. All AMD driver binaries remain property of Advanced Micro Devices, Inc. and are **not** redistributed in this repository.
 
 ### License
 [MIT License](LICENSE)

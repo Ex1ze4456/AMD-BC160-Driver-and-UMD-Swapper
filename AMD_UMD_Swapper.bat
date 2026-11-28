@@ -10,5 +10,5 @@ if %errorlevel% neq 0 (
 )
 
 cd /d "%~dp0"
-title AMD UMD Swapper (DX12 / Vulkan / OpenGL Upgrader)
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0Tools\UMD_Swapper.ps1"
+title AMD UMD Swapper (DX12 / Vulkan / OpenGL + Adrenalin ReLive)
+powershell -STA -NoProfile -ExecutionPolicy Bypass -File "%~dp0Tools\UMD_Swapper.ps1"

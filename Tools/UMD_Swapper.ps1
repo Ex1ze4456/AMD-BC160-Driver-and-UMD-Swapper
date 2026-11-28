@@ -1,4 +1,4 @@
-param(
+﻿param(
   [switch]$VerifyOnly
 )
 
@@ -96,22 +96,125 @@ function Backup-AdapterOriginal($adapter) {
   Write-Host "  Saved original backup: $jsonPath" -ForegroundColor DarkGray
 }
 
-function Pick-DriverFolder {
-  Write-Host "`nSpecify the path to ANY unpacked AMD Adrenalin driver folder" -ForegroundColor Cyan
+function Ensure-ModernDialogType {
+  if (-not ('ModernWinDialogs' -as [type])) {
+    Add-Type -ReferencedAssemblies 'System.Windows.Forms' -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+using System.Windows.Forms;
+
+public static class ModernWinDialogs {
+  [DllImport("kernel32.dll")] static extern IntPtr GetConsoleWindow();
+
+  [ComImport, Guid("DC1C5A9C-E88A-4dde-A5A1-60F82A20AEF7")] class FileOpenDialogRCW {}
+
+  [ComImport, Guid("42f85136-db7e-439c-85f1-e4075d135fc8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+  interface IFileOpenDialog {
+    [PreserveSig] uint Show(IntPtr hwndOwner);
+    void SetFileTypes(uint cFileTypes, IntPtr rgFilterSpec);
+    void SetFileTypeIndex(uint iFileType);
+    void GetFileTypeIndex(out uint piFileType);
+    void Advise(IntPtr pfde, out uint pdwCookie);
+    void Unadvise(uint dwCookie);
+    void SetOptions(uint fos);
+    void GetOptions(out uint pfos);
+    void SetDefaultFolder(IShellItem psi);
+    void SetFolder(IShellItem psi);
+    void GetFolder(out IShellItem ppsi);
+    void GetCurrentSelection(out IShellItem ppsi);
+    void SetFileName([MarshalAs(UnmanagedType.LPWStr)] string pszName);
+    void GetFileName([MarshalAs(UnmanagedType.LPWStr)] out string pszName);
+    void SetTitle([MarshalAs(UnmanagedType.LPWStr)] string pszTitle);
+    void SetOkButtonLabel([MarshalAs(UnmanagedType.LPWStr)] string pszText);
+    void SetFileNameLabel([MarshalAs(UnmanagedType.LPWStr)] string pszLabel);
+    void GetResult(out IShellItem ppsi);
+  }
+
+  [ComImport, Guid("43826D1E-E718-42EE-BC55-A1E261C37BFE"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+  interface IShellItem {
+    void BindToHandler(IntPtr pbc, ref Guid bhid, ref Guid riid, out IntPtr ppv);
+    void GetParent(out IShellItem ppsi);
+    void GetDisplayName(uint sigdnName, [MarshalAs(UnmanagedType.LPWStr)] out string ppszName);
+  }
+
+  class Win32Owner : IWin32Window {
+    public IntPtr Handle { get; private set; }
+    public Win32Owner(IntPtr h) { Handle = h; }
+  }
+
+  public static string PickFolder(string title) {
+    IFileOpenDialog dlg = (IFileOpenDialog)new FileOpenDialogRCW();
+    try {
+      uint opts; dlg.GetOptions(out opts);
+      // FOS_PICKFOLDERS (0x20) | FOS_FORCEFILESYSTEM (0x40) | FOS_PATHMUSTEXIST (0x800)
+      dlg.SetOptions(opts | 0x20u | 0x40u | 0x800u);
+      if (!string.IsNullOrEmpty(title)) dlg.SetTitle(title);
+      uint hr = dlg.Show(GetConsoleWindow());
+      if (hr == 0) {
+        IShellItem item; dlg.GetResult(out item);
+        if (item != null) {
+          string path; item.GetDisplayName(0x80058000u, out path); // SIGDN_FILESYSPATH
+          Marshal.ReleaseComObject(item);
+          return path;
+        }
+      }
+      return "";
+    } finally {
+      Marshal.ReleaseComObject(dlg);
+    }
+  }
+
+  public static string PickFile(string title, string filter) {
+    Application.EnableVisualStyles();
+    using (var dlg = new OpenFileDialog()) {
+      dlg.Title = title;
+      dlg.Filter = filter;
+      dlg.CheckFileExists = true;
+      var owner = new Win32Owner(GetConsoleWindow());
+      return dlg.ShowDialog(owner) == DialogResult.OK ? dlg.FileName : "";
+    }
+  }
+}
+"@
+  }
+}
+
+function Pick-DriverFolder([string]$Title = 'Select unpacked AMD Adrenalin driver folder (root, WT6A_INF, or Bxxxxxx)') {
+  Write-Host "`n$Title" -ForegroundColor Cyan
   Write-Host "  (e.g. C:\AMD\AMD-Software-Adrenalin-Edition-...\ or WT6A_INF or Bxxxxxx)" -ForegroundColor DarkGray
-  Write-Host "  Press ENTER to open a Folder Picker dialog, or paste/drag a folder path:" -ForegroundColor Yellow
-  $inputPath = (Read-Host "Path").Trim().Trim('"')
+  Write-Host "  Press ENTER to open Windows Explorer Folder Picker, or paste/drag a folder path:" -ForegroundColor Yellow
+  $inputPath = (Read-Host "Path (Enter = Browse)").Trim().Trim('"')
   if ([string]::IsNullOrWhiteSpace($inputPath)) {
     try {
-      Add-Type -AssemblyName System.Windows.Forms
-      $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
-      $dlg.Description = 'Select unpacked AMD Adrenalin driver folder (root, WT6A_INF, or Bxxxxxx)'
-      $dlg.ShowNewFolderButton = $false
-      if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
-        $inputPath = $dlg.SelectedPath
+      Ensure-ModernDialogType
+      $picked = [ModernWinDialogs]::PickFolder($Title)
+      if (-not [string]::IsNullOrWhiteSpace($picked)) {
+        $inputPath = $picked
+        Write-Host "  Selected: $inputPath" -ForegroundColor Green
       }
     } catch {
-      Write-Host "  [WARN] Could not open Folder Picker dialog; please paste the path manually." -ForegroundColor Yellow
+      Write-Host ("  [WARN] Folder Picker error: {0}" -f $_.Exception.Message) -ForegroundColor Yellow
+      $inputPath = (Read-Host "Manual path").Trim().Trim('"')
+    }
+  }
+  return $inputPath
+}
+
+function Pick-FilePath([string]$Title, [string]$Filter = 'Executable (*.exe)|*.exe|All Files (*.*)|*.*') {
+  Write-Host "`n$Title" -ForegroundColor Cyan
+  Write-Host "  Press ENTER to open Windows File Picker, or paste/drag the file path:" -ForegroundColor Yellow
+  $inputPath = (Read-Host "Path (Enter = Browse)").Trim().Trim('"')
+  if ([string]::IsNullOrWhiteSpace($inputPath)) {
+    try {
+      Ensure-ModernDialogType
+      $picked = [ModernWinDialogs]::PickFile($Title, $Filter)
+      if (-not [string]::IsNullOrWhiteSpace($picked)) {
+        $inputPath = $picked
+        Write-Host "  Selected: $inputPath" -ForegroundColor Green
+      }
+    } catch {
+      Write-Host ("  [WARN] File Picker error: {0}" -f $_.Exception.Message) -ForegroundColor Yellow
+      $inputPath = (Read-Host "Manual file path").Trim().Trim('"')
     }
   }
   return $inputPath
@@ -424,6 +527,16 @@ function Invoke-UpgradeFromFolder($adapter) {
   Apply-UmdDir $adapter $destDir $meta.SoftwareVer $meta.ReleaseVer
   Write-Host "Done! Running live verification..." -ForegroundColor Green
   Invoke-LiveVerify $adapter
+
+  # Offer All-in-One Adrenalin + Native ReLive + ADL/ADLX install if ccc2_install.exe exists in the same driver folder
+  $foundCcc = Get-ChildItem -LiteralPath $srcRoot -Recurse -Filter 'ccc2_install.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($foundCcc) {
+    Write-Host "`nDetected AMD Adrenalin + ReLive installer inside this driver folder!" -ForegroundColor Cyan
+    $ansRl = Read-Host 'Also install full AMD Adrenalin + Native ReLive + ADL/ADLX from this driver now? [Y/N]'
+    if ($ansRl -in 'y','Y') {
+      Install-AdrenalinAndReLive $adapter $srcRoot
+    }
+  }
 }
 
 function Invoke-SwitchInstalledProfile($adapter) {
@@ -473,6 +586,26 @@ function Invoke-RestoreOriginal($adapter) {
     if ($orig.OpenGLVendorNameWoW)   { Set-ItemProperty -LiteralPath $adapter.PSPath -Name OpenGLVendorNameWoW -Type MultiString -Value @($orig.OpenGLVendorNameWoW) }
     if ($orig.RadeonSoftwareVersion) { Set-ItemProperty -LiteralPath $adapter.PSPath -Name RadeonSoftwareVersion -Type String -Value $orig.RadeonSoftwareVersion }
     if ($orig.ReleaseVersion)        { Set-ItemProperty -LiteralPath $adapter.PSPath -Name ReleaseVersion -Type String -Value $orig.ReleaseVersion }
+    # Also restore backed up System32/SysWOW64 ADL/ADLX DLLs if present
+    $adlBak = Join-Path $CustomRoot 'Backup_Sys32_ADL'
+    if (Test-Path -LiteralPath $adlBak) {
+      Write-Host '  Restoring original System32/SysWOW64 ADL/ADLX DLLs...' -ForegroundColor Yellow
+      foreach ($pair in @(
+        @('atiadlxx.dll',  'C:\Windows\System32\atiadlxx.dll'),
+        @('amdadlx64.dll', 'C:\Windows\System32\amdadlx64.dll'),
+        @('atiadlxy.dll',  'C:\Windows\SysWOW64\atiadlxy.dll'),
+        @('amdadlx32.dll', 'C:\Windows\SysWOW64\amdadlx32.dll')
+      )) {
+        $src = Join-Path $adlBak $pair[0]
+        if (Test-Path -LiteralPath $src) {
+          try {
+            if (Test-Path -LiteralPath $pair[1]) { Move-Item -LiteralPath $pair[1] -Destination ($pair[1] + '.bak_swap') -Force -ErrorAction SilentlyContinue }
+            Copy-Item -LiteralPath $src -Destination $pair[1] -Force
+            Remove-Item -LiteralPath ($pair[1] + '.bak_swap') -Force -ErrorAction SilentlyContinue
+          } catch {}
+        }
+      }
+    }
     Write-Host 'Original driver UMDs restored!' -ForegroundColor Green
     Invoke-LiveVerify $adapter
   } else {
@@ -493,8 +626,8 @@ function Invoke-RestoreOriginal($adapter) {
 
 function Invoke-PatchMpt {
   $defaultMpt = 'C:\Program Files (x86)\MorePowerTool\MorePowerTool.exe'
-  $src = if (Test-Path -LiteralPath $defaultMpt) { $defaultMpt } else { (Read-Host 'Enter full path to MorePowerTool.exe').Trim().Trim('"') }
-  if (-not (Test-Path -LiteralPath $src)) { Write-Host '[ERROR] MorePowerTool.exe not found.' -ForegroundColor Red; return }
+  $src = if (Test-Path -LiteralPath $defaultMpt) { $defaultMpt } else { Pick-FilePath 'Select MorePowerTool.exe' 'MorePowerTool.exe (*.exe)|*.exe|All Files (*.*)|*.*' }
+  if ([string]::IsNullOrWhiteSpace($src) -or -not (Test-Path -LiteralPath $src)) { Write-Host '[ERROR] MorePowerTool.exe not found.' -ForegroundColor Red; return }
 
   $b = [System.IO.File]::ReadAllBytes($src)
   $pat = [System.Text.Encoding]::Unicode.GetBytes("5300`0")
@@ -518,6 +651,233 @@ function Invoke-PatchMpt {
     [System.IO.File]::WriteAllBytes($outExe, $b)
   }
   Write-Host "Created patched MorePowerTool (recognizes AMD BC-160 + 5600M): $outExe" -ForegroundColor Green
+}
+
+function Unlock-ReLiveRegistry($adapter) {
+  Write-Host '  Applying AMD ReLive / DVR registry unlocks...' -ForegroundColor Cyan
+  $targets = @(
+    $adapter.PSPath,
+    'HKLM:\SYSTEM\CurrentControlSet\Services\amdwddmg',
+    'HKLM:\SYSTEM\CurrentControlSet\Services\amdkmdag',
+    'HKLM:\SYSTEM\CurrentControlSet\Services\amdkmdap',
+    'HKLM:\SYSTEM\CurrentControlSet\Services\amdgpuv',
+    'HKLM:\SYSTEM\CurrentControlSet\Services\atikmdag'
+  )
+  foreach ($t in $targets) {
+    if (Test-Path -LiteralPath $t) {
+      Set-ItemProperty -LiteralPath $t -Name '091577a6-b219-4adf-a77f-9effa5a8dbf2' -Type DWord -Value 1 -ErrorAction SilentlyContinue
+      Set-ItemProperty -LiteralPath $t -Name 'e8bed19f-7926-4b69-bba7-9a561c53da2b' -Type DWord -Value 1 -ErrorAction SilentlyContinue
+    }
+  }
+
+  # GPU class key DVR flags
+  Set-ItemProperty -LiteralPath $adapter.PSPath -Name 'KMD_DVRSupport' -Type DWord -Value 1 -ErrorAction SilentlyContinue
+  Set-ItemProperty -LiteralPath $adapter.PSPath -Name 'KMD_EnableDesktopTexture' -Type DWord -Value 1 -ErrorAction SilentlyContinue
+  Set-ItemProperty -LiteralPath $adapter.PSPath -Name 'DVRInstallEligible' -Type DWord -Value 1 -ErrorAction SilentlyContinue
+  Set-ItemProperty -LiteralPath $adapter.PSPath -Name 'dvr_ui_component_na' -Type String -Value 'false' -ErrorAction SilentlyContinue
+  Set-ItemProperty -LiteralPath $adapter.PSPath -Name 'dvr_runtime_component_na' -Type String -Value 'false' -ErrorAction SilentlyContinue
+
+  # CNext / Adrenalin UI DVR flags & clear version mismatch traps
+  foreach ($cnKey in @('HKLM:\SOFTWARE\AMD\CN', 'HKCU:\Software\AMD\CN')) {
+    if (-not (Test-Path -LiteralPath $cnKey)) { New-Item -Path $cnKey -Force | Out-Null }
+    Set-ItemProperty -LiteralPath $cnKey -Name 'dvr_ui_component_na' -Type String -Value 'false' -ErrorAction SilentlyContinue
+    Set-ItemProperty -LiteralPath $cnKey -Name 'dvr_runtime_component_na' -Type String -Value 'false' -ErrorAction SilentlyContinue
+    Set-ItemProperty -LiteralPath $cnKey -Name 'AllowRSOverlay' -Type String -Value 'true' -ErrorAction SilentlyContinue
+    Set-ItemProperty -LiteralPath $cnKey -Name 'ShowRSOverlay' -Type String -Value 'true' -ErrorAction SilentlyContinue
+    Remove-ItemProperty -LiteralPath $cnKey -Name 'CNVersion' -ErrorAction SilentlyContinue
+    Remove-ItemProperty -LiteralPath $cnKey -Name 'DriverVersion' -ErrorAction SilentlyContinue
+    Remove-ItemProperty -LiteralPath $cnKey -Name 'WizardProfileReleaseVer' -ErrorAction SilentlyContinue
+    Remove-ItemProperty -LiteralPath $cnKey -Name 'LastRecoveryCount' -ErrorAction SilentlyContinue
+    Remove-ItemProperty -LiteralPath $cnKey -Name 'LastRecoveryTime' -ErrorAction SilentlyContinue
+  }
+}
+
+function Sync-AdlLibraries($driverSearchRoot) {
+  $bDir = $null
+  if (Test-Path -LiteralPath (Join-Path $driverSearchRoot 'atiadlxx.dll')) {
+    $bDir = $driverSearchRoot
+  } else {
+    $hit = Get-ChildItem -LiteralPath $driverSearchRoot -Recurse -Filter 'atiadlxx.dll' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($hit) { $bDir = $hit.DirectoryName }
+  }
+  if (-not $bDir) {
+    Write-Host '  [WARN] Could not locate atiadlxx.dll inside specified folder.' -ForegroundColor Yellow
+    return
+  }
+
+  $adlBak = Join-Path $CustomRoot 'Backup_Sys32_ADL'
+  if (-not (Test-Path -LiteralPath $adlBak)) { New-Item -ItemType Directory -Path $adlBak -Force | Out-Null }
+
+  $pairs = @(
+    @('atiadlxx.dll',  'C:\Windows\System32\atiadlxx.dll'),
+    @('amdadlx64.dll', 'C:\Windows\System32\amdadlx64.dll'),
+    @('atiadlxy.dll',  'C:\Windows\SysWOW64\atiadlxy.dll'),
+    @('amdadlx32.dll', 'C:\Windows\SysWOW64\amdadlx32.dll')
+  )
+  Write-Host "  Syncing user-mode ADL/ADLX libraries from: $bDir" -ForegroundColor Cyan
+  foreach ($pair in $pairs) {
+    $src = Join-Path $bDir $pair[0]
+    $dst = $pair[1]
+    if (-not (Test-Path -LiteralPath $src)) { continue }
+    $bakFile = Join-Path $adlBak $pair[0]
+    if ((Test-Path -LiteralPath $dst) -and (-not (Test-Path -LiteralPath $bakFile))) {
+      Copy-Item -LiteralPath $dst -Destination $bakFile -Force -ErrorAction SilentlyContinue
+    }
+    try {
+      # Safe Win32 replacement even if MSIAfterburner/RTSS holds an open handle
+      $tmpOld = $dst + '.old_umdswap'
+      if (Test-Path -LiteralPath $tmpOld) { Remove-Item -LiteralPath $tmpOld -Force -ErrorAction SilentlyContinue }
+      if (Test-Path -LiteralPath $dst) {
+        try { Copy-Item -LiteralPath $src -Destination $dst -Force -ErrorAction Stop }
+        catch {
+          Move-Item -LiteralPath $dst -Destination $tmpOld -Force -ErrorAction Stop
+          Copy-Item -LiteralPath $src -Destination $dst -Force -ErrorAction Stop
+        }
+      } else {
+        Copy-Item -LiteralPath $src -Destination $dst -Force -ErrorAction Stop
+      }
+      $v = (Get-Item -LiteralPath $dst).VersionInfo.FileVersion
+      Write-Host ("    [OK] {0} -> {1}" -f $dst, $v) -ForegroundColor Green
+    } catch {
+      Write-Host ("    [WARN] Failed to update {0}: {1}" -f $dst, $_.Exception.Message) -ForegroundColor Yellow
+    }
+  }
+}
+
+function Restart-AdrenalinClean {
+  $cnDir  = 'C:\Program Files\AMD\CNext\CNext'
+  $rsServ = Join-Path $cnDir 'AMDRSServ.exe'
+  $amdOw  = Join-Path $cnDir 'AMDOW.exe'
+  $rsExe  = Join-Path $cnDir 'RadeonSoftware.exe'
+  Write-Host "`n  Checking ReLive components in ${cnDir}:" -ForegroundColor Cyan
+  Write-Host ("    RadeonSoftware.exe : {0}" -f (Test-Path -LiteralPath $rsExe))
+  Write-Host ("    AMDRSServ.exe      : {0}" -f (Test-Path -LiteralPath $rsServ))
+  Write-Host ("    AMDOW.exe          : {0}" -f (Test-Path -LiteralPath $amdOw))
+
+  # Kill any leftover watchdog/background instance before fresh non-elevated launch
+  Get-Process -Name 'cncmd','RadeonSoftware' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+  Start-Sleep -Milliseconds 600
+  if (Test-Path -LiteralPath $rsExe) {
+    Write-Host '  Launching AMD Software: Adrenalin Edition + ReLive...' -ForegroundColor Green
+    Start-Process -FilePath 'explorer.exe' -ArgumentList "`"$rsExe`""
+    Start-Sleep -Seconds 3
+    Start-Process -FilePath 'explorer.exe' -ArgumentList "`"$rsExe`""
+  }
+  Write-Host "`n  TIP: Open Adrenalin -> Record & Stream (Запись и трансляция) or press Alt+R / Alt+Z." -ForegroundColor Yellow
+  Write-Host '       If the tab does not appear immediately, reboot once so amdwddmg reads the new DVR flags.' -ForegroundColor Yellow
+}
+
+function Install-AdrenalinAndReLive($adapter, $driverInput) {
+  $cccExe = $null
+  if (Test-Path -LiteralPath $driverInput -PathType Leaf) {
+    $cccExe = $driverInput
+  } elseif (Test-Path -LiteralPath $driverInput -PathType Container) {
+    $foundCcc = Get-ChildItem -LiteralPath $driverInput -Recurse -Filter 'ccc2_install.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($foundCcc) { $cccExe = $foundCcc.FullName }
+  }
+  if (-not $cccExe -or -not (Test-Path -LiteralPath $cccExe)) {
+    Write-Host '[ERROR] ccc2_install.exe not found inside the selected folder.' -ForegroundColor Red
+    return
+  }
+  Write-Host "  Found installer: $cccExe" -ForegroundColor DarkGray
+
+  $7z = @(
+    'C:\Program Files\AMD\CNext\CNext\7z.exe',
+    'C:\Program Files\7-Zip\7z.exe',
+    'C:\Program Files (x86)\7-Zip\7z.exe'
+  ) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+  if (-not $7z) {
+    Write-Host '[ERROR] 7z.exe not found (install 7-Zip or keep CNext\7z.exe).' -ForegroundColor Red
+    return
+  }
+
+  # Stop running Adrenalin processes cleanly before modifying (including cncmd watchdog!)
+  Get-Process -Name 'cncmd','RadeonSoftware','AMDRSServ','AMDRSSrcExt','AMDOW','amddow' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+  Start-Sleep -Milliseconds 900
+
+  $extDir = 'C:\AMD_UMD_Custom\CCC2_Extract'
+  if (Test-Path -LiteralPath $extDir) { Remove-Item -LiteralPath $extDir -Recurse -Force -ErrorAction SilentlyContinue }
+  New-Item -ItemType Directory -Path $extDir -Force | Out-Null
+  Write-Host "  Extracting ccc2_install.exe to $extDir ..." -ForegroundColor Cyan
+  & $7z x $cccExe "-o$extDir" -y | Out-Null
+
+  $cnextMsi = Join-Path $extDir 'CN\cnext\cnext64\ccc-next64.msi'
+  $dvrMsi   = Join-Path $extDir 'CN\amddvr\amddvr64\amddvr64.msi'
+  if (Test-Path -LiteralPath $cnextMsi) {
+    Write-Host '  [1/4] Installing AMD Software Adrenalin UI (ccc-next64.msi)...' -ForegroundColor Green
+    $p1 = Start-Process -FilePath 'msiexec.exe' -ArgumentList @('LAUNCHED_FROM_CIM=1', '/i', "`"$cnextMsi`"", 'REBOOT=ReallySuppress', 'MSIFASTINSTALL=3', '/passive') -Wait -PassThru
+    Write-Host "        ccc-next64.msi exit code: $($p1.ExitCode)" -ForegroundColor $(if($p1.ExitCode -in 0,3010){'Green'}else{'Red'})
+  } else {
+    Write-Host '  [WARN] ccc-next64.msi not found inside ccc2_install.exe.' -ForegroundColor Yellow
+  }
+  if (Test-Path -LiteralPath $dvrMsi) {
+    Write-Host '  [2/4] Installing AMD ReLive DVR (amddvr64.msi, bypassing REV_C7 HWCheck)...' -ForegroundColor Green
+    $p2 = Start-Process -FilePath 'msiexec.exe' -ArgumentList @('LAUNCHED_FROM_CIM=1', '/i', "`"$dvrMsi`"", 'REBOOT=ReallySuppress', 'MSIFASTINSTALL=3', '/passive') -Wait -PassThru
+    Write-Host "        amddvr64.msi exit code: $($p2.ExitCode)" -ForegroundColor $(if($p2.ExitCode -in 0,3010){'Green'}else{'Red'})
+  } else {
+    Write-Host '  [WARN] amddvr64.msi not found inside ccc2_install.exe.' -ForegroundColor Yellow
+  }
+
+  Write-Host '  [3/4] Syncing matching ADL/ADLX user-mode DLLs (prevents startup crash)...' -ForegroundColor Green
+  Sync-AdlLibraries (Split-Path $cccExe -Parent)
+
+  Write-Host '  [4/4] Unlocking ReLive/DVR registry flags...' -ForegroundColor Green
+  Unlock-ReLiveRegistry $adapter
+
+  # Clean temp extract folder & launch Adrenalin + ReLive cleanly
+  Remove-Item -LiteralPath $extDir -Recurse -Force -ErrorAction SilentlyContinue
+  Restart-AdrenalinClean
+}
+
+function Invoke-EnableReLive($adapter) {
+  Write-Host "`n===========================================================================" -ForegroundColor Cyan
+  Write-Host '  AMD Adrenalin + Native ReLive (Record & Stream) All-in-One Installer' -ForegroundColor Cyan
+  Write-Host '  Installs Adrenalin + ReLive (bypassing REV_C7) + ADL/ADLX + DVR unlocks' -ForegroundColor DarkGray
+  Write-Host '===========================================================================' -ForegroundColor Cyan
+  Write-Host '  [1] FULL Install: Adrenalin + Native ReLive + ADL/ADLX from ANY unpacked driver (Recommended)'
+  Write-Host '  [2] Add ReLive (amddvr64.msi) ONLY to already-installed Adrenalin UI'
+  Write-Host '  [3] Sync ADL/ADLX DLLs + Unlock ReLive registry ONLY (quick fix)'
+  Write-Host '  [0] Back'
+  $sub = Read-Host 'Select [0-3]'
+  if ($sub -eq '0') { return }
+
+  if ($sub -eq '1') {
+    $drvDir = Pick-DriverFolder 'Select unpacked AMD Adrenalin driver folder (for Adrenalin + ReLive + ADL/ADLX)'
+    if ([string]::IsNullOrWhiteSpace($drvDir)) { Write-Host 'Cancelled.' -ForegroundColor Yellow; return }
+    Install-AdrenalinAndReLive $adapter $drvDir
+  }
+  elseif ($sub -eq '2') {
+    Get-Process -Name 'cncmd','RadeonSoftware','AMDRSServ','AMDRSSrcExt','AMDOW','amddow' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Milliseconds 900
+    $msiCandidates = @(
+      'C:\AMD\WU-CCC2\ccc2_install\CN\amddvr\amddvr64\amddvr64.msi'
+    )
+    $dvrMsi = $msiCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+    if (-not $dvrMsi) {
+      Write-Host '  Local C:\AMD\WU-CCC2\...\amddvr64.msi not found.' -ForegroundColor Yellow
+      $dvrMsi = Pick-FilePath 'Select amddvr64.msi' 'Windows Installer (*.msi)|*.msi|All Files (*.*)|*.*'
+    }
+    if ([string]::IsNullOrWhiteSpace($dvrMsi) -or -not (Test-Path -LiteralPath $dvrMsi)) {
+      Write-Host '[ERROR] amddvr64.msi not found.' -ForegroundColor Red
+      return
+    }
+    Write-Host "  Installing AMD ReLive (amddvr64.msi) with LAUNCHED_FROM_CIM=1 (bypassing REV_C7 HWCheck)..." -ForegroundColor Green
+    Write-Host "  MSI: $dvrMsi"
+    $p = Start-Process -FilePath 'msiexec.exe' -ArgumentList @('LAUNCHED_FROM_CIM=1', '/i', "`"$dvrMsi`"", 'REBOOT=ReallySuppress', 'MSIFASTINSTALL=3', '/passive') -Wait -PassThru
+    Write-Host "  msiexec exit code: $($p.ExitCode)" -ForegroundColor $(if($p.ExitCode -in 0,3010){'Green'}else{'Red'})
+    Unlock-ReLiveRegistry $adapter
+    Restart-AdrenalinClean
+  }
+  elseif ($sub -eq '3') {
+    Get-Process -Name 'cncmd','RadeonSoftware','AMDRSServ','AMDRSSrcExt','AMDOW','amddow' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Milliseconds 900
+    $drvDir = Pick-DriverFolder 'Select unpacked AMD driver folder matching your Adrenalin UI (for ADL/ADLX sync)'
+    if (-not [string]::IsNullOrWhiteSpace($drvDir) -and (Test-Path -LiteralPath $drvDir)) {
+      Sync-AdlLibraries $drvDir
+    }
+    Unlock-ReLiveRegistry $adapter
+    Restart-AdrenalinClean
+  }
 }
 
 # --- MAIN ---
@@ -548,15 +908,17 @@ while ($true) {
   Write-Host '  [3] Run Live Verification (DX12 + Vulkan + OpenGL + KMD)'
   Write-Host '  [4] Restore Original Driver UMDs (1-click rollback)'
   Write-Host '  [5] Patch MorePowerTool.exe to natively detect AMD BC-160'
+  Write-Host '  [6] Enable AMD Adrenalin + Native ReLive (Record & Stream)'
   Write-Host '  [0] Exit'
   Write-Host '==========================================================================='
-  $ch = Read-Host 'Select option [0-5]'
+  $ch = Read-Host 'Select option [0-6]'
   switch ($ch) {
     '1' { Invoke-UpgradeFromFolder $adapter; Pause }
     '2' { Invoke-SwitchInstalledProfile $adapter; Pause }
     '3' { Invoke-LiveVerify $adapter; Pause }
     '4' { Invoke-RestoreOriginal $adapter; Pause }
     '5' { Invoke-PatchMpt; Pause }
+    '6' { Invoke-EnableReLive $adapter; Pause }
     '0' { exit 0 }
   }
 }
