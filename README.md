@@ -5,7 +5,7 @@
 [![Telegram](https://img.shields.io/badge/Telegram-@Ex1zeQuat-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/Ex1zeQuat)
 [![Release](https://img.shields.io/github/v/release/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper?style=for-the-badge&color=red)](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/latest)
 
-[🇷🇺 Русский](#-русский) | [🇬🇧 English](#-english) | [📢 Telegram (@Ex1zeQuat)](https://t.me/Ex1zeQuat)
+[🇷🇺 Русский](#-русский) | [🇬🇧 English](#-english) | [🐧 Linux (DCN + VCN)](#-linux-разблокировка-dcn-и-vcn) | [📢 Telegram (@Ex1zeQuat)](https://t.me/Ex1zeQuat)
 
 ---
 
@@ -77,6 +77,29 @@
 - `[5]` — Пропатчить `MorePowerTool.exe` для нативного определения `AMD BC-160`
 - `[6]` — Установить / включить **AMD Adrenalin + Native ReLive (Запись и трансляция)** + синхронизацию `ADL/ADLX`
 
+### 🐧 Linux: Разблокировка DCN и VCN
+На Linux драйвер `amdgpu` читает заводскую таблицу **IP Discovery** из VRAM, где на **AMD BC-160** аппаратно помечены как отключённые (`harvest`) два блока: **DCN (`hw_id=271`, видеовыход)** и **VCN (`hw_id=12`, аппаратное декодирование/кодирование видео)**.
+
+Скрипт **[`Linux/bc160_linux_unlock.py`](Linux/bc160_linux_unlock.py)** автоматически делает всё за 1 запуск:
+- дампит IP Discovery из VRAM BC-160 (с бэкапом оригинала в `/var/backups/bc160/`);
+- разблокирует **DCN (`271`)** и **VCN (`12`)** в таблицах `IP_DISCOVERY` и `HARVEST_INFO` (с уплотнением списка и пересчётом всех контрольных сумм) → `/lib/firmware/amdgpu/ip_discovery.bin`;
+- вшивает `ip_discovery.bin` в **initramfs** (`mkinitcpio` / `initramfs-tools` / `dracut`);
+- добавляет параметр ядра **`amdgpu.discovery=2`** в загрузчик (**GRUB2**, **systemd-boot**, **Fedora `grubby`**, **Pop!_OS `kernelstub`**, **Limine**, **rpm-ostree**).
+
+```bash
+# Скачать и применить (в 1 команду):
+curl -LO https://raw.githubusercontent.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/main/Linux/bc160_linux_unlock.py
+sudo python3 bc160_linux_unlock.py
+sudo reboot
+
+# Проверка после перезагрузки:
+sudo python3 bc160_linux_unlock.py --status
+vainfo
+
+# Полный откат:
+sudo python3 bc160_linux_unlock.py --uninstall
+```
+
 ### Отказ от ответственности
 **Используйте на свой страх и риск.** Утилита изменяет user-mode пути драйвера видеокарты в реестре (`UserModeDriverName`, `VulkanDriverName`, `OpenGLDriverName`, `OpenGLVendorName`), опциональные флаги DVR/ReLive и пользовательские библиотеки `ADL/ADLX`, автоматически сохраняя резервную копию исходных настроек перед внесением изменений. Все бинарные файлы драйверов AMD являются собственностью Advanced Micro Devices, Inc. и **не** распространяются в этом репозитории.
 
@@ -146,6 +169,29 @@ Users are forced to stay on the stable WHQL **22.10 (`30.0.21030.1003`)** kernel
 - Windows 10 / Windows 11 (64-bit)
 - Any already-installed working AMD display driver (WDDM 3.0+ recommended)
 - No third-party dependencies (pure PowerShell + Windows native APIs; uses built-in CNext `7z.exe` or 7-Zip to unpack `ccc2_install.exe`)
+
+### 🐧 Linux: DCN (Display) & VCN (Video) Unlocker
+On Linux, the `amdgpu` kernel driver reads the stock **IP Discovery** table from VRAM, where **AMD BC-160** marks **DCN (`hw_id=271`, display engine)** and **VCN (`hw_id=12`, hardware video decode/encode)** as harvested/disabled.
+
+The standalone script **[`Linux/bc160_linux_unlock.py`](Linux/bc160_linux_unlock.py)** automates the entire unlock in a single command:
+- dumps IP Discovery from BC-160 VRAM (backing up the original to `/var/backups/bc160/`);
+- unlocks **DCN (`271`)** and **VCN (`12`)** in both `IP_DISCOVERY` and `HARVEST_INFO` (compacting remaining harvest entries and recalculating all checksums) → `/lib/firmware/amdgpu/ip_discovery.bin`;
+- embeds `ip_discovery.bin` into your **initramfs** (`mkinitcpio` / `initramfs-tools` / `dracut`);
+- adds **`amdgpu.discovery=2`** to your bootloader (**GRUB2**, **systemd-boot**, **Fedora `grubby`**, **Pop!_OS `kernelstub`**, **Limine**, **rpm-ostree**).
+
+```bash
+# Download & unlock in 1 step:
+curl -LO https://raw.githubusercontent.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/main/Linux/bc160_linux_unlock.py
+sudo python3 bc160_linux_unlock.py
+sudo reboot
+
+# Verify after reboot:
+sudo python3 bc160_linux_unlock.py --status
+vainfo
+
+# Full clean rollback:
+sudo python3 bc160_linux_unlock.py --uninstall
+```
 
 ### Disclaimer
 Use at your own risk. This tool modifies display adapter user-mode registry pointers (`UserModeDriverName`, `VulkanDriverName`, `OpenGLDriverName`, `OpenGLVendorName`), optional DVR/ReLive flags, and user-mode ADL/ADLX libraries, automatically backing up your original configuration before making any changes. All AMD driver binaries remain property of Advanced Micro Devices, Inc. and are **not** redistributed in this repository.
