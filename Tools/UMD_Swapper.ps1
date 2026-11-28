@@ -650,19 +650,37 @@ function Invoke-PatchMpt {
   if ([string]::IsNullOrWhiteSpace($src) -or -not (Test-Path -LiteralPath $src)) { Write-Host '[ERROR] MorePowerTool.exe not found.' -ForegroundColor Red; return }
 
   $b = [System.IO.File]::ReadAllBytes($src)
-  $pat = [System.Text.Encoding]::Unicode.GetBytes("5300`0")
-  $rep = [System.Text.Encoding]::Unicode.GetBytes("BC-1`0")
-  $found = -1
-  for ($i = 0; $i -le $b.Length - $pat.Length; $i++) {
-    $ok = $true
-    for ($j = 0; $j -lt $pat.Length; $j++) { if ($b[$i+$j] -ne $pat[$j]) { $ok = $false; break } }
-    if ($ok) { $found = $i; break }
+  function Find-Bytes([byte[]]$hay, [byte[]]$ndl) {
+    for ($i = 0; $i -le $hay.Length - $ndl.Length; $i++) {
+      $ok = $true
+      for ($j = 0; $j -lt $ndl.Length; $j++) { if ($hay[$i+$j] -ne $ndl[$j]) { $ok = $false; break } }
+      if ($ok) { return $i }
+    }
+    return -1
   }
-  if ($found -lt 0) {
-    Write-Host '[WARN] Pattern "5300" not found (unsupported MPT version or already patched).' -ForegroundColor Yellow
+  $patchedCount = 0
+  # Patch Navi 1x slots (Arch 0x01): "5300" -> "BC-1" and "5500" -> "v540" (keeps "5600" intact for 5600M!)
+  foreach ($pair in @(@("5300`0", "BC-1`0"), @("5500`0", "v540`0"))) {
+    $pat = [System.Text.Encoding]::Unicode.GetBytes($pair[0])
+    $rep = [System.Text.Encoding]::Unicode.GetBytes($pair[1])
+    $idx = Find-Bytes $b $pat
+    if ($idx -ge 0) {
+      for ($j = 0; $j -lt $rep.Length; $j++) { $b[$idx + $j] = $rep[$j] }
+      $patchedCount++
+    }
+  }
+  # Fix igor'sLAB AdapterString -> DriverDesc fallback jump bug (0F 83 19 01 00 00 -> 0F 83 10 00 00 00)
+  $jmpPat = [byte[]]@(0x0F, 0x83, 0x19, 0x01, 0x00, 0x00)
+  $jmpIdx = Find-Bytes $b $jmpPat
+  if ($jmpIdx -ge 0) {
+    $b[$jmpIdx + 2] = 0x10
+    $b[$jmpIdx + 3] = 0x00
+    $patchedCount++
+  }
+  if ($patchedCount -eq 0) {
+    Write-Host '[WARN] Patterns not found (unsupported MPT version or already patched).' -ForegroundColor Yellow
     return
   }
-  for ($j = 0; $j -lt $rep.Length; $j++) { $b[$found + $j] = $rep[$j] }
   $outExe = Join-Path (Split-Path $src -Parent) 'MorePowerTool_BC160.exe'
   try {
     [System.IO.File]::WriteAllBytes($outExe, $b)
@@ -670,7 +688,7 @@ function Invoke-PatchMpt {
     $outExe = Join-Path $ScriptRoot 'MorePowerTool_BC160.exe'
     [System.IO.File]::WriteAllBytes($outExe, $b)
   }
-  Write-Host "Created patched MorePowerTool (recognizes AMD BC-160 + 5600M): $outExe" -ForegroundColor Green
+  Write-Host "Created patched MorePowerTool (recognizes AMD BC-160 + Pro 5600M + Pro v540, DriverDesc fallback fixed): $outExe" -ForegroundColor Green
 }
 
 function Unlock-ReLiveRegistry($adapter) {
