@@ -513,8 +513,28 @@ function Invoke-UpgradeFromFolder($adapter) {
   foreach ($f in $UmdFilesToCopy) {
     $sf = Join-Path $binDir $f
     if (Test-Path -LiteralPath $sf) {
-      Copy-Item -LiteralPath $sf -Destination $destDir -Force
-      $copied++
+      $dstFile = Join-Path $destDir $f
+      $srcInfo = Get-Item -LiteralPath $sf
+      if (Test-Path -LiteralPath $dstFile) {
+        $dstInfo = Get-Item -LiteralPath $dstFile -ErrorAction SilentlyContinue
+        if ($dstInfo -and $dstInfo.Length -eq $srcInfo.Length -and $dstInfo.VersionInfo.FileVersion -eq $srcInfo.VersionInfo.FileVersion) {
+          $copied++; continue
+        }
+      }
+      try {
+        Copy-Item -LiteralPath $sf -Destination $dstFile -Force -ErrorAction Stop
+        $copied++
+      } catch {
+        $oldTmp = $dstFile + '.old_swap'
+        Remove-Item -LiteralPath $oldTmp -Force -ErrorAction SilentlyContinue
+        try {
+          Move-Item -LiteralPath $dstFile -Destination $oldTmp -Force -ErrorAction Stop
+          Copy-Item -LiteralPath $sf -Destination $dstFile -Force -ErrorAction Stop
+          $copied++
+        } catch {
+          Write-Host ("  [WARN] File in use, keeping existing copy: {0}" -f $f) -ForegroundColor Yellow
+        }
+      }
     }
   }
   Write-Host "  Copied $copied files cleanly." -ForegroundColor Green
