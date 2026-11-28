@@ -14,6 +14,10 @@
 ### ⚡ Не хотите возиться вручную? Есть готовый 1-клик All-in-One драйвер!
 Если вы не хотите отдельно скачивать R.ID, распаковывать официальный драйвер AMD и собирать всё руками — скачайте **готовый All-in-One пакет**, который **делает всё за вас в 1 клик**:
 - 👉 **[Скачать BC160-AllInOne-26.11.2-KMD2210.7z (764 МБ)](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.1.0/BC160-AllInOne-26.11.2-KMD2210.7z)**
+
+> [!IMPORTANT]
+> **Настоятельная рекомендация перед установкой драйвера!** Если до этого у вас уже стояли другие драйверы AMD — **полностью удалите их через утилиту DDU (Display Driver Uninstaller)** и перезагрузите ПК. Это исключит конфликты драйверов и позволит чисто установить наиболее стабильное **WHQL-ядро `2210` от R.ID**.
+
 - **Как установить:** распакуйте архив → запустите **`Install_BC160.bat`** → нажмите **`[1]`**.
 - **Что сделает сам:** поставит стабильное WHQL-ядро `2210` (если его ещё нет, например после DDU — работает с **Secure Boot ON**), обновит **DX12 (SM 6.8) + Vulkan 1.4.315 + OpenGL 4.6** до `26.11.2`, установит **AMD Software: Adrenalin Edition 26.11.2 + нативную запись ReLive** (в обход блокировки `REV_C7`), синхронизирует `ADL/ADLX` и проведёт живую проверку. Внутри также есть откат в 1 клик (`[5]`) и патчер `MorePowerTool` (`[6]`).
 
@@ -83,6 +87,10 @@
 ### ⚡ Want a Ready-to-Use 1-Click All-in-One Driver?
 Don't want to download R.ID and official AMD drivers separately? Grab the **ready-made All-in-One package** that **does everything automatically in 1 click**:
 - 👉 **[Download BC160-AllInOne-26.11.2-KMD2210.7z (764 MB)](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.1.0/BC160-AllInOne-26.11.2-KMD2210.7z)**
+
+> [!IMPORTANT]
+> **Strongly recommended before installing!** If you previously had any other AMD drivers installed, **cleanly remove them first using DDU (Display Driver Uninstaller)** and reboot. A clean install prevents driver conflicts and ensures the most stable **WHQL `2210` kernel from R.ID** is used.
+
 - **How to install:** extract the archive → run **`Install_BC160.bat`** → press **`[1]`**.
 - **What it does automatically:** installs the stable WHQL `2210` base kernel if missing (works post-DDU with **Secure Boot ON**), upgrades **DX12 (SM 6.8) + Vulkan 1.4.315 + OpenGL 4.6** to `26.11.2`, installs **AMD Software: Adrenalin Edition 26.11.2 + Native ReLive** (bypassing `REV_C7`), syncs `ADL/ADLX`, and runs live verification. Includes 1-click rollback (`[5]`) and `MorePowerTool` patcher (`[6]`).
 
