@@ -1,9 +1,9 @@
-# AMD UMD Swapper (BC-160 / Radeon Pro 5600M / Navi 12)
+# AMD BC-160 Driver & UMD Swapper (Navi 12 / Radeon Pro 5600M)
 
-> **Modern DirectX 12, Vulkan 1.4, OpenGL 4.6, AND full AMD Software: Adrenalin Edition + Native ReLive (Record & Stream) on top of your working AMD kernel (`22.10` / `30.0.x`) — without white screens, Code 31, or Test Signing.**
+> **Ready-to-use 1-Click All-in-One Driver & Portable UMD Swapper: Modern DirectX 12, Vulkan 1.4, OpenGL 4.6, MS-Cross Hybrid Mode, AND full AMD Software: Adrenalin Edition + Native ReLive on top of WHQL KMD `22.10` (`30.0.x`) — without white screens, Code 31, or Test Signing.**
 
 [![Telegram](https://img.shields.io/badge/Telegram-@Ex1zeQuat-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/Ex1zeQuat)
-[![Release](https://img.shields.io/github/v/release/Ex1ze4456/AMD-UMD-Swapper?style=for-the-badge&color=red)](https://github.com/Ex1ze4456/AMD-UMD-Swapper/releases/latest)
+[![Release](https://img.shields.io/github/v/release/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper?style=for-the-badge&color=red)](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/latest)
 
 [🇷🇺 Русский](#-русский) | [🇬🇧 English](#-english) | [📢 Telegram (@Ex1zeQuat)](https://t.me/Ex1zeQuat)
 
@@ -13,11 +13,11 @@
 
 ### ⚡ Не хотите возиться вручную? Есть готовый 1-клик All-in-One драйвер!
 Если вы не хотите отдельно скачивать R.ID, распаковывать официальный драйвер AMD и собирать всё руками — скачайте **готовый All-in-One пакет**, который **делает всё за вас в 1 клик**:
-- 👉 **[Скачать BC160-AllInOne-26.11.2-KMD2210.7z (764 МБ)](https://github.com/Ex1ze4456/AMD-UMD-Swapper/releases/download/v1.1.0/BC160-AllInOne-26.11.2-KMD2210.7z)**
+- 👉 **[Скачать BC160-AllInOne-26.11.2-KMD2210.7z (764 МБ)](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.1.0/BC160-AllInOne-26.11.2-KMD2210.7z)**
 - **Как установить:** распакуйте архив → запустите **`Install_BC160.bat`** → нажмите **`[1]`**.
 - **Что сделает сам:** поставит стабильное WHQL-ядро `2210` (если его ещё нет, например после DDU — работает с **Secure Boot ON**), обновит **DX12 (SM 6.8) + Vulkan 1.4.315 + OpenGL 4.6** до `26.11.2`, установит **AMD Software: Adrenalin Edition 26.11.2 + нативную запись ReLive** (в обход блокировки `REV_C7`), синхронизирует `ADL/ADLX` и проведёт живую проверку. Внутри также есть откат в 1 клик (`[5]`) и патчер `MorePowerTool` (`[6]`).
 
-> Если вы хотите **сами подставлять любые будущие версии** драйверов AMD — скачайте лёгкий скрипт **[AMD-UMD-Swapper-v1.1.zip](https://github.com/Ex1ze4456/AMD-UMD-Swapper/releases/download/v1.1.0/AMD-UMD-Swapper-v1.1.zip)** (~24 КБ) по инструкции ниже.
+> Если вы хотите **сами подставлять любые будущие версии** драйверов AMD — скачайте лёгкий скрипт **[AMD-UMD-Swapper-v1.1.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.1.0/AMD-UMD-Swapper-v1.1.zip)** (~24 КБ) по инструкции ниже.
 
 ### 📢 Соцсети и обновления
 - **Telegram-канал автора:** [@Ex1zeQuat](https://t.me/Ex1zeQuat) — следите за новыми версиями, тестами на **AMD BC-160** и гайдами!
@@ -82,11 +82,11 @@
 
 ### ⚡ Want a Ready-to-Use 1-Click All-in-One Driver?
 Don't want to download R.ID and official AMD drivers separately? Grab the **ready-made All-in-One package** that **does everything automatically in 1 click**:
-- 👉 **[Download BC160-AllInOne-26.11.2-KMD2210.7z (764 MB)](https://github.com/Ex1ze4456/AMD-UMD-Swapper/releases/download/v1.1.0/BC160-AllInOne-26.11.2-KMD2210.7z)**
+- 👉 **[Download BC160-AllInOne-26.11.2-KMD2210.7z (764 MB)](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.1.0/BC160-AllInOne-26.11.2-KMD2210.7z)**
 - **How to install:** extract the archive → run **`Install_BC160.bat`** → press **`[1]`**.
 - **What it does automatically:** installs the stable WHQL `2210` base kernel if missing (works post-DDU with **Secure Boot ON**), upgrades **DX12 (SM 6.8) + Vulkan 1.4.315 + OpenGL 4.6** to `26.11.2`, installs **AMD Software: Adrenalin Edition 26.11.2 + Native ReLive** (bypassing `REV_C7`), syncs `ADL/ADLX`, and runs live verification. Includes 1-click rollback (`[5]`) and `MorePowerTool` patcher (`[6]`).
 
-> Want to swap in **any future AMD driver version** yourself? Download the lightweight script **[AMD-UMD-Swapper-v1.1.zip](https://github.com/Ex1ze4456/AMD-UMD-Swapper/releases/download/v1.1.0/AMD-UMD-Swapper-v1.1.zip)** (~24 KB) and follow the guide below.
+> Want to swap in **any future AMD driver version** yourself? Download the lightweight script **[AMD-UMD-Swapper-v1.1.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.1.0/AMD-UMD-Swapper-v1.1.zip)** (~24 KB) and follow the guide below.
 
 ### 📢 Socials & Updates
 - **Author's Telegram Channel:** [@Ex1zeQuat](https://t.me/Ex1zeQuat) — follow for releases, **AMD BC-160** benchmarks, and guides!

@@ -900,6 +900,57 @@ function Invoke-EnableReLive($adapter) {
   }
 }
 
+function Invoke-HybridModeToggle($adapter) {
+  Write-Host "`n===========================================================================" -ForegroundColor Cyan
+  Write-Host '  MS-Cross Hybrid Mode (Switchable Graphics / iGPU Passthrough for Blind GPUs)' -ForegroundColor Cyan
+  Write-Host '  Keeps local display output enabled (KMD_HybridGraphicsLocalDisplaySupport=1)' -ForegroundColor DarkGray
+  Write-Host '===========================================================================' -ForegroundColor Cyan
+  Write-Host '  [1] Enable MS-Cross Hybrid Mode (Recommended for blind BC-160 / iGPU passthrough)'
+  Write-Host '  [2] Reset Hybrid Mode to AMD Default'
+  Write-Host '  [0] Back'
+  $hm = Read-Host 'Select [0-2]'
+  if ($hm -eq '0') { return }
+  $targets = @(
+    $adapter.PSPath,
+    'HKLM:\SYSTEM\CurrentControlSet\Services\amdkmdag',
+    'HKLM:\SYSTEM\CurrentControlSet\Services\amdkmdap',
+    'HKLM:\SYSTEM\CurrentControlSet\Services\amdwddmg',
+    'HKLM:\SYSTEM\CurrentControlSet\Services\amdgpuv',
+    'HKLM:\SYSTEM\CurrentControlSet\Services\atikmdag'
+  )
+  if ($hm -eq '1') {
+    foreach ($t in $targets) {
+      if (-not (Test-Path -LiteralPath $t)) { continue }
+      Set-ItemProperty -LiteralPath $t -Name 'KMD_HybridGraphicsSupport'             -Type DWord -Value 1 -ErrorAction SilentlyContinue
+      Set-ItemProperty -LiteralPath $t -Name 'KMD_HybridGraphicsLocalDisplaySupport' -Type DWord -Value 1 -ErrorAction SilentlyContinue
+      Set-ItemProperty -LiteralPath $t -Name 'KMD_EnableCrossGpuDisplaySupport'      -Type DWord -Value 1 -ErrorAction SilentlyContinue
+      Set-ItemProperty -LiteralPath $t -Name 'KMD_EnableLocalDisplayForPXAA'         -Type DWord -Value 1 -ErrorAction SilentlyContinue
+      Set-ItemProperty -LiteralPath $t -Name 'KMD_EnableMultiadapter'                -Type DWord -Value 1 -ErrorAction SilentlyContinue
+      Set-ItemProperty -LiteralPath $t -Name 'PowerXpress'                           -Type DWord -Value 1 -ErrorAction SilentlyContinue
+      Set-ItemProperty -LiteralPath $t -Name 'PowerXpressHybrid'                     -Type DWord -Value 1 -ErrorAction SilentlyContinue
+      Set-ItemProperty -LiteralPath $t -Name 'PowerXpressLoad'                       -Type DWord -Value ([int]-1) -ErrorAction SilentlyContinue
+      Set-ItemProperty -LiteralPath $t -Name 'PXScheme'                              -Type DWord -Value 1 -ErrorAction SilentlyContinue
+      Set-ItemProperty -LiteralPath $t -Name 'ADLPXScheme'                           -Type DWord -Value 1 -ErrorAction SilentlyContinue
+      Set-ItemProperty -LiteralPath $t -Name 'KMD_ADLPXScheme'                       -Type DWord -Value 1 -ErrorAction SilentlyContinue
+      Set-ItemProperty -LiteralPath $t -Name 'KMD_PXDefaultScheme'                   -Type DWord -Value 1 -ErrorAction SilentlyContinue
+      Set-ItemProperty -LiteralPath $t -Name 'KMD_PXForceOverlaySupport'             -Type DWord -Value 1 -ErrorAction SilentlyContinue
+      Set-ItemProperty -LiteralPath $t -Name 'PXForceOverlaySupport'                 -Type DWord -Value 1 -ErrorAction SilentlyContinue
+      foreach ($del in @('KMD_DisplayOnly','KMD_DisplayOnlyDriverEnabled','KMD_DisplayOnlyDriverSupport','KMD_DisplayOnlySupport','KMD_RenderOnly','KMD_RenderOnlyDriverEnabled','KMD_RenderOnlyDriverSupport','KMD_RenderOnlySupport')) {
+        Remove-ItemProperty -LiteralPath $t -Name $del -ErrorAction SilentlyContinue
+      }
+    }
+    Write-Host '  [OK] MS-Cross Hybrid Mode enabled! Reboot once to apply.' -ForegroundColor Green
+  } elseif ($hm -eq '2') {
+    foreach ($t in $targets) {
+      if (-not (Test-Path -LiteralPath $t)) { continue }
+      foreach ($del in @('KMD_HybridGraphicsSupport','KMD_HybridGraphicsLocalDisplaySupport','KMD_EnableCrossGpuDisplaySupport','KMD_EnableLocalDisplayForPXAA','PowerXpress','PowerXpressHybrid','PXScheme','ADLPXScheme','KMD_ADLPXScheme','KMD_PXDefaultScheme','KMD_PXForceOverlaySupport','PXForceOverlaySupport')) {
+        Remove-ItemProperty -LiteralPath $t -Name $del -ErrorAction SilentlyContinue
+      }
+    }
+    Write-Host '  [OK] Hybrid Mode reset to AMD Default. Reboot once to apply.' -ForegroundColor Green
+  }
+}
+
 # --- MAIN ---
 $adapter = Select-AmdAdapter
 if (-not $adapter) { Pause; exit 1 }
@@ -929,9 +980,10 @@ while ($true) {
   Write-Host '  [4] Restore Original Driver UMDs (1-click rollback)'
   Write-Host '  [5] Patch MorePowerTool.exe to natively detect AMD BC-160'
   Write-Host '  [6] Enable AMD Adrenalin + Native ReLive (Record & Stream)'
+  Write-Host '  [7] Hybrid Mode (MS-Cross Hybrid ON / Default — for blind & iGPU passthrough)'
   Write-Host '  [0] Exit'
   Write-Host '==========================================================================='
-  $ch = Read-Host 'Select option [0-6]'
+  $ch = Read-Host 'Select option [0-7]'
   switch ($ch) {
     '1' { Invoke-UpgradeFromFolder $adapter; Pause }
     '2' { Invoke-SwitchInstalledProfile $adapter; Pause }
@@ -939,6 +991,7 @@ while ($true) {
     '4' { Invoke-RestoreOriginal $adapter; Pause }
     '5' { Invoke-PatchMpt; Pause }
     '6' { Invoke-EnableReLive $adapter; Pause }
+    '7' { Invoke-HybridModeToggle $adapter; Pause }
     '0' { exit 0 }
   }
 }
