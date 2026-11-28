@@ -25,6 +25,8 @@
 ### Зачем это нужно?
 На видеокартах **AMD BC-160** (с распаянным видеовыходом) и **AMD Radeon Pro 5600M** (**Navi 12 / `DEV_7360`**, HBM2) все официальные и модифицированные ядра драйвера AMD новее ветки `22.10` (`31.0.x` / `32.0.x`, WDDM 3.1/3.2) вызывают **белый экран с курсором** при выводе изображения.
 
+> **Подходит и для «слепых» карт (без видеовыхода)!** Утилита отлично работает и на обычных **BC-160 без распаянного видеовыхода** (вывод через встройку / вторую карту): замена DX12, Vulkan и OpenGL на свежий компилятор шейдеров точно так же **повышает FPS** и убирает вылеты в современных играх.
+
 Из-за этого приходится сидеть на стабильном WHQL-ядре **22.10 (`30.0.21030.1003`)** (например, из R.ID / Amernime). Проблема в том, что со старым ядром ставятся устаревшие user-mode библиотеки **DX12 (`amdxc64.dll`)**, **Vulkan (`amdvlk64.dll`)**, **OpenGL (`atio6axx.dll`)** образца 2022–2023 года и не ставится **AMD ReLive** (ревизия `REV_C7` отсутствует в белом списке `amddvr64.json`) — из-за чего:
 - вылетают современные игры (новые **Resident Evil**, **Forza**, **TLOU Part II** и др.);
 - теряется заметная часть FPS из-за старого компилятора шейдеров;
@@ -63,6 +65,9 @@
 - `[5]` — Пропатчить `MorePowerTool.exe` для нативного определения `AMD BC-160`
 - `[6]` — Установить / включить **AMD Adrenalin + Native ReLive (Запись и трансляция)** + синхронизацию `ADL/ADLX`
 
+### Отказ от ответственности
+**Используйте на свой страх и риск.** Утилита изменяет user-mode пути драйвера видеокарты в реестре (`UserModeDriverName`, `VulkanDriverName`, `OpenGLDriverName`, `OpenGLVendorName`), опциональные флаги DVR/ReLive и пользовательские библиотеки `ADL/ADLX`, автоматически сохраняя резервную копию исходных настроек перед внесением изменений. Все бинарные файлы драйверов AMD являются собственностью Advanced Micro Devices, Inc. и **не** распространяются в этом репозитории.
+
 ---
 
 ## 🇬🇧 English
@@ -80,6 +85,8 @@
 
 ### Why does this exist?
 On **AMD BC-160** (with soldered video output) and **AMD Radeon Pro 5600M** (**Navi 12 / `DEV_7360`**, HBM2), every AMD kernel-mode display driver newer than branch `22.10` (`31.0.x` / `32.0.x`, WDDM 3.1/3.2) triggers a **solid white screen with a movable cursor** on primary display scanout.
+
+> **Also works on headless ("blind") cards without video outputs!** Owners of stock **BC-160 cards without a soldered display output** (rendering via iGPU / secondary GPU passthrough) benefit equally — upgrading DX12, Vulkan, and OpenGL to the latest shader compiler boosts gaming performance and fixes crashes in modern titles.
 
 Users are forced to stay on the stable WHQL **22.10 (`30.0.21030.1003`)** kernel (e.g., via R.ID / Amernime). However, legacy packages leave you stuck on outdated 2022–2023 **DX12 (`amdxc64.dll`)**, **Vulkan (`amdvlk64.dll`)**, and **OpenGL (`atio6axx.dll`)** libraries, and AMD's installer silently skips **ReLive (`amddvr64.msi`)** because `REV_C7` is missing from `amddvr64.json`. This causes:
 - Crashes in modern titles (recent **Resident Evil**, **Forza**, **TLOU Part II**, etc.);
