@@ -26,6 +26,10 @@
 3. **[AMD-UMD-Swapper-v1.2.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.0/AMD-UMD-Swapper-v1.2.zip)** — **отдельный скрипт** (~24 КБ)
    - Для тех, кто хочет самостоятельно подкидывать любые будущие версии драйверов AMD поверх уже установленного драйвера.
 
+4. **[OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.0/OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip)** — **готовый OptiScaler с быстрым FSR 4 для RDNA 1**
+   - Для одиночных игр, в которых нет нативного FSR 3.1 / FSR 4, но есть DLSS, XeSS или FSR 2.
+   - Уже преднастроен (`Fsr4ForceEnableInt8=1`) и содержит оптимизированную версию FSR 4 для BC-160 / RDNA 1: распакуйте в папку с `.exe` игры и запустите `setup_windows.bat`.
+
 ### Как установить
 
 > [!IMPORTANT]
@@ -77,6 +81,10 @@ sudo reboot
 
 3. **[AMD-UMD-Swapper-v1.2.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.0/AMD-UMD-Swapper-v1.2.zip)** — **Standalone script** (~24 KB)
    - For advanced users who want to manually swap in any future AMD driver release.
+
+4. **[OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.0/OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip)** — **Pre-configured OptiScaler with fast RDNA 1 FSR 4**
+   - For singleplayer games without native FSR 3.1 / FSR 4 that support DLSS, XeSS, or FSR 2.
+   - Pre-configured (`Fsr4ForceEnableInt8=1`) with the optimized BC-160 / RDNA 1 DLL: extract into the game's `.exe` folder and run `setup_windows.bat`.
 
 ### How to install
 
