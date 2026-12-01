@@ -13,20 +13,20 @@
 
 ### Что скачать
 
-1. **[BC160-AllInOne-26.11.2-KMD2210-FSR4-RDNA1.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.1/BC160-AllInOne-26.11.2-KMD2210-FSR4-RDNA1.7z)** — **основная версия (выбирают почти все)**
+1. **[BC160-AllInOne-26.11.2-KMD2210-FSR4-RDNA1.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.2/BC160-AllInOne-26.11.2-KMD2210-FSR4-RDNA1.7z)** — **основная версия (выбирают почти все)**
    - Ставит весь драйвер целиком + **встроенный быстрый FSR 4** (в играх с FSR 3.1 / FSR 4 он сам появляется в меню настроек без OptiScaler), **Anti-Lag 2** и **генерацию кадров**.
    - Добавляет в трей (рядом с часами) удобный переключатель:
      - **Зелёная иконка** — FSR 4 включён (для одиночных игр).
      - **Красная иконка** — чистый оригинал AMD (для онлайн-игр с античитами: PUBG, Fortnite, Valorant, Apex и т.д.).
      - Переключается правой кнопкой мыши или двойным кликом за секунду, перезагружать ПК не нужно.
 
-2. **[BC160-AllInOne-26.11.2-KMD2210.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.1/BC160-AllInOne-26.11.2-KMD2210.7z)** — **обычная версия (без FSR 4)**
+2. **[BC160-AllInOne-26.11.2-KMD2210.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.2/BC160-AllInOne-26.11.2-KMD2210.7z)** — **обычная версия (без FSR 4)**
    - Всё то же самое, но без патчей FSR 4 и переключателя. Удобно, если вы играете в основном в онлайн-игры с античитами и не хотите ничего переключать.
 
-3. **[AMD-UMD-Swapper-v1.2.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.1/AMD-UMD-Swapper-v1.2.zip)** — **отдельный скрипт** (~24 КБ)
+3. **[AMD-UMD-Swapper-v1.2.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.2/AMD-UMD-Swapper-v1.2.zip)** — **отдельный скрипт** (~24 КБ)
    - Для тех, кто хочет самостоятельно подкидывать любые будущие версии драйверов AMD поверх уже установленного драйвера.
 
-4. **[OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.1/OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip)** — **готовый OptiScaler с быстрым FSR 4 для RDNA 1**
+4. **[OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.2/OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip)** — **готовый OptiScaler с быстрым FSR 4 для RDNA 1**
    - Для одиночных игр, в которых нет нативного FSR 3.1 / FSR 4, но есть DLSS, XeSS или FSR 2.
    - Уже преднастроен (`Fsr4ForceEnableInt8=1`) и содержит оптимизированную версию FSR 4 для BC-160 / RDNA 1: распакуйте в папку с `.exe` игры и запустите `setup_windows.bat`.
 
@@ -42,7 +42,7 @@
 
 ### Как это работает (коротко)
 - На BC-160 свежие драйверы AMD целиком не работают (дают белый экран), поэтому в сборке стабильная основа сочетается со свежей графикой от **Adrenalin 26.11.2** — новые игры не вылетают и выдают нормальный FPS.
-- Подходит для карт **с распаянным видеовыходом** и **без видеовыхода («слепых»)**, в том числе в связке со встройкой **Intel**, картой **NVIDIA** (Kepler+) или **AMD Ryzen AM4 Vega** (2000G–5000G).
+- Подходит для карт **с распаянным видеовыходом** и **без видеовыхода («слепых»)**, в том числе в связке со встройкой **Intel**, картой **NVIDIA** (Kepler+), **AMD Ryzen AM4 Vega** (2000G–5000G) и **Ryzen 6000 (`6800H`, `RX 680` и др.)**.
 - **Secure Boot** отключать не нужно.
 - Работают **Adrenalin 26.11.2**, **запись ReLive**, **управление вентиляторами (Adrenalin / FanControl)**, **MSI Afterburner** и встроенный патчер **MorePowerTool** (пункт `[6]` в меню).
 - В любой момент можно откатиться назад в 1 клик (пункт `[5]`).
@@ -55,8 +55,10 @@
 |---|---|---|
 | **Intel iGPU (4-е пок. Haswell+ / лучше 6-е пок. Skylake+)** | Отлично | HD 4600, HD 530, UHD 630/730/770, Iris Xe. Отдельный драйвер Intel — ноль конфликтов с AMD, DX11/DX12/Vulkan работают штатно. |
 | **NVIDIA (Kepler / Maxwell / Pascal / Turing+)** | Отлично | **`GT 1030`** — лучший недорогой вариант (HDMI 2.0, WDDM 3.x). Также `GTX 650 / 750 / 750 Ti / 1050`, `GT 710` *(строго GK208 Kepler)*, `GT 730` *(строго GDDR5 Kepler)* на драйвере 470+. |
-| **AMD Ryzen AM4 APU (Vega: 2000G–5000G)** | Работает | `2200G / 3200G / 4600G / 5600G / 5700G` и т.д. При установке нажмите **`Y`** на запрос `FlexAPU`. |
-| **AMD Ryzen AM5 iGPU (RDNA 2/3: 7000 / 8000G / 9000)** | Не подходит | `610M / 740M / 760M / 780M` (Ryzen 7600X, 7700, 8600G, 9600X и др.) несовместимы с ядром KMD 2210 (циклический ребут Win 11). Варианты: распаять Mini-DP и отключить встройку в BIOS, поставить NVIDIA-затычку (`GT 1030`) или использовать **Linux**. |
+| **AMD Ryzen AM4 / Mobile Vega (2000G–5000G)** | Работает | `2200G / 3200G / 4600G / 5600G / 5700G` и др. Есть в ядре KMD 2210 — при установке нажмите **`Y`** на запрос `FlexAPU`. |
+| **AMD Ryzen 6000 / 7020 (`Rembrandt` RDNA2 `6800H`, `RX 680` / `Mendocino`)** | Работает | `DEV_1681` / `164D` / `1506` полноценно есть в `amdkmdag_2210.sys` (DCN 3.1.5, SMU 13.0.1). При установке нажмите **`Y`** на запрос `FlexAPU`. |
+| **AMD Ryzen AM5 `7000` (`Raphael` `164E`: `7600X / 7700 / 7950X`, `RX 660`)** | Нестабильно (Win 11) | `amdkmdag_2210.sys` (`2022-07-18`) собран до релиза Ryzen 7000 (`rev 0..1`) — в Win 11 ловит фриз/ребут. По умолчанию пропускается (Mini-DP работает без проблем); ручной override — ввести **`FORCE`** на свой риск. |
+| **AMD AM5 `8000G / 9000` и `7040 / 8040 / AI 300` (`15BF/15C8/1900/13C0/150E`)** | Нет поддержки в 2210 | PCI ID есть в шаблоне INF R.ID 25.3.1, но в бинарнике `amdkmdag_2210.sys` **отсутствуют** `13C0`/`15C8`/`1900`/`150E` и DCN 3.1.4/3.5. С Mini-DP встройку можно не трогать (или отключить в BIOS); для слепой карты нужна NVIDIA `GT 1030`+ или **Linux**. |
 | **NVIDIA Fermi (драйвер 391.35)** | Не подходит | `GT 610 / 620 / 630 (Fermi) / GT 730 DDR3 (GF108) / GTX 400–500`. Нет нормального DX12/Vulkan passthrough — современные игры вылетают при запуске (работает только старый DX9/DX11). |
 | **AMD TeraScale (`HD 5000 / HD 6000`)** | Не подходит | `HD 6570` и др. — старый драйвер без DX12/Vulkan и прямой конфликт системных файлов AMD с BC-160. |
 
@@ -82,20 +84,20 @@ sudo reboot
 
 ### Which file to download
 
-1. **[BC160-AllInOne-26.11.2-KMD2210-FSR4-RDNA1.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.1/BC160-AllInOne-26.11.2-KMD2210-FSR4-RDNA1.7z)** — **Main edition (recommended for most users)**
+1. **[BC160-AllInOne-26.11.2-KMD2210-FSR4-RDNA1.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.2/BC160-AllInOne-26.11.2-KMD2210-FSR4-RDNA1.7z)** — **Main edition (recommended for most users)**
    - Full 1-click driver + **built-in fast FSR 4** (appears natively in games with FSR 3.1 / FSR 4 without OptiScaler), **Anti-Lag 2**, and **FSR Frame Generation**.
    - Adds a small tray icon next to the clock:
      - **Green icon** — FSR 4 ON (for singleplayer games).
      - **Red icon** — 100% stock signed AMD files (for multiplayer games with anti-cheats like PUBG, Fortnite, Valorant, Apex).
      - Right-click or double-click to switch instantly without rebooting.
 
-2. **[BC160-AllInOne-26.11.2-KMD2210.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.1/BC160-AllInOne-26.11.2-KMD2210.7z)** — **Standard edition (no FSR 4)**
+2. **[BC160-AllInOne-26.11.2-KMD2210.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.2/BC160-AllInOne-26.11.2-KMD2210.7z)** — **Standard edition (no FSR 4)**
    - Same full driver with 100% unmodified AMD-signed files and no switcher. Best if you mostly play competitive multiplayer games with strict anti-cheats.
 
-3. **[AMD-UMD-Swapper-v1.2.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.1/AMD-UMD-Swapper-v1.2.zip)** — **Standalone script** (~24 KB)
+3. **[AMD-UMD-Swapper-v1.2.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.2/AMD-UMD-Swapper-v1.2.zip)** — **Standalone script** (~24 KB)
    - For advanced users who want to manually swap in any future AMD driver release.
 
-4. **[OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.1/OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip)** — **Pre-configured OptiScaler with fast RDNA 1 FSR 4**
+4. **[OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.2/OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip)** — **Pre-configured OptiScaler with fast RDNA 1 FSR 4**
    - For singleplayer games without native FSR 3.1 / FSR 4 that support DLSS, XeSS, or FSR 2.
    - Pre-configured (`Fsr4ForceEnableInt8=1`) with the optimized BC-160 / RDNA 1 DLL: extract into the game's `.exe` folder and run `setup_windows.bat`.
 
@@ -110,7 +112,7 @@ sudo reboot
 4. Reboot once and reset Shader Cache in Adrenalin (*Gaming → Graphics → Reset Shader Cache*).
 
 ### Key features
-- Works on both **display-modded** and **headless ("blind") BC-160** cards, including **Intel iGPU**, **NVIDIA Kepler+**, and **AMD Ryzen AM4 Vega APU** (2000G–5000G) hybrid setups.
+- Works on both **display-modded** and **headless ("blind") BC-160** cards, including **Intel iGPU**, **NVIDIA Kepler+**, **AMD Ryzen AM4 Vega** (2000G–5000G), and **Ryzen 6000 (`6800H`, `RX 680`, etc.)** hybrid setups.
 - Works with **Secure Boot ON** (no Test Signing required).
 - Includes **DX12, Vulkan 1.4, OpenGL 4.6, Adrenalin 26.11.2, Native ReLive recording, FanControl / Adrenalin fan tuning, MSI Afterburner support, MorePowerTool patcher (`[6]`)**, and **1-click rollback (`[5]`)**.
 - Full technical details are included in `README.txt` inside the driver archive.
@@ -121,8 +123,10 @@ sudo reboot
 |---|---|---|
 | **Intel iGPU (4th gen Haswell+ / ideal 6th gen Skylake+)** | Best | HD 4600, HD 530, UHD 630/730/770, Iris Xe. Separate Intel driver, zero AMD conflict, full DX11/DX12/Vulkan passthrough. |
 | **NVIDIA (Kepler / Maxwell / Pascal / Turing+)** | Best | **`GT 1030`** is the top budget pick. Also `GTX 650 / 750 / 750 Ti / 1050`, `GT 710` *(GK208 Kepler only)*, `GT 730` *(GDDR5 Kepler only)* on driver 470+. |
-| **AMD Ryzen AM4 APU (Vega: 2000G–5000G)** | Supported | `2200G / 3200G / 4600G / 5600G / 5700G`, etc. Press **`Y`** on the `FlexAPU` prompt during install. |
-| **AMD Ryzen AM5 iGPU (RDNA 2/3: 7000 / 8000G / 9000)** | Incompatible | `610M / 740M / 760M / 780M` bootloops Windows 11 with KMD 2210. Use a Mini-DP modded BC-160 with iGPU disabled in BIOS, add an NVIDIA Kepler+ display card (`GT 1030`), or run **Linux**. |
+| **AMD Ryzen AM4 / Mobile Vega (2000G–5000G)** | Supported | `2200G / 3200G / 4600G / 5600G / 5700G`, etc. Press **`Y`** on the `FlexAPU` prompt during install. |
+| **AMD Ryzen 6000 / 7020 (`Rembrandt` RDNA2 `6800H`, `RX 680` / `Mendocino`)** | Supported | `DEV_1681` / `164D` / `1506` are natively present in `amdkmdag_2210.sys` (DCN 3.1.5, SMU 13.0.1). Press **`Y`** on the `FlexAPU` prompt. |
+| **AMD Ryzen AM5 `7000` (`Raphael` `164E`: `7600X / 7700 / 7950X`, `RX 660`)** | Unstable on Win 11 | `amdkmdag_2210.sys` (`2022-07-18`) predates Ryzen 7000 launch (`rev 0..1` only) and caused freezes/bootloops on Win 11. Skipped by default (Mini-DP works cleanly); type **`FORCE`** to test manually at your own risk. |
+| **AMD AM5 `8000G / 9000` & `7040 / 8040 / AI 300` (`15BF/15C8/1900/13C0/150E`)** | Not in KMD 2210 | Listed in R.ID 25.3.1 INF template only, but `amdkmdag_2210.sys` has **zero** code/DCN support for `13C0` / `15C8` / `1900` / `150E` (`DCN 3.1.4` / `3.5`). Keep iGPU untouched on Mini-DP setups; for headless BC-160 use NVIDIA `GT 1030`+ or **Linux**. |
 | **NVIDIA Fermi (legacy 391.35 driver)** | Incompatible | `GT 610 / 620 / 630 (Fermi) / GT 730 DDR3 (GF108) / GTX 400–500` lack modern DX12/Vulkan swapchain passthrough (modern games crash on launch). |
 | **AMD TeraScale (`HD 5000 / HD 6000`)** | Incompatible | `HD 6570`, etc. — legacy WDDM 1.x driver, no DX12/Vulkan, conflicts with AMD system DLLs. |
 
