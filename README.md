@@ -13,20 +13,20 @@
 
 ### Что скачать
 
-1. **[BC160-AllInOne-26.11.2-KMD2210-FSR4-RDNA1.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.0/BC160-AllInOne-26.11.2-KMD2210-FSR4-RDNA1.7z)** — **основная версия (выбирают почти все)**
+1. **[BC160-AllInOne-26.11.2-KMD2210-FSR4-RDNA1.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.1/BC160-AllInOne-26.11.2-KMD2210-FSR4-RDNA1.7z)** — **основная версия (выбирают почти все)**
    - Ставит весь драйвер целиком + **встроенный быстрый FSR 4** (в играх с FSR 3.1 / FSR 4 он сам появляется в меню настроек без OptiScaler), **Anti-Lag 2** и **генерацию кадров**.
    - Добавляет в трей (рядом с часами) удобный переключатель:
      - **Зелёная иконка** — FSR 4 включён (для одиночных игр).
      - **Красная иконка** — чистый оригинал AMD (для онлайн-игр с античитами: PUBG, Fortnite, Valorant, Apex и т.д.).
      - Переключается правой кнопкой мыши или двойным кликом за секунду, перезагружать ПК не нужно.
 
-2. **[BC160-AllInOne-26.11.2-KMD2210.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.0/BC160-AllInOne-26.11.2-KMD2210.7z)** — **обычная версия (без FSR 4)**
+2. **[BC160-AllInOne-26.11.2-KMD2210.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.1/BC160-AllInOne-26.11.2-KMD2210.7z)** — **обычная версия (без FSR 4)**
    - Всё то же самое, но без патчей FSR 4 и переключателя. Удобно, если вы играете в основном в онлайн-игры с античитами и не хотите ничего переключать.
 
-3. **[AMD-UMD-Swapper-v1.2.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.0/AMD-UMD-Swapper-v1.2.zip)** — **отдельный скрипт** (~24 КБ)
+3. **[AMD-UMD-Swapper-v1.2.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.1/AMD-UMD-Swapper-v1.2.zip)** — **отдельный скрипт** (~24 КБ)
    - Для тех, кто хочет самостоятельно подкидывать любые будущие версии драйверов AMD поверх уже установленного драйвера.
 
-4. **[OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.0/OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip)** — **готовый OptiScaler с быстрым FSR 4 для RDNA 1**
+4. **[OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.1/OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip)** — **готовый OptiScaler с быстрым FSR 4 для RDNA 1**
    - Для одиночных игр, в которых нет нативного FSR 3.1 / FSR 4, но есть DLSS, XeSS или FSR 2.
    - Уже преднастроен (`Fsr4ForceEnableInt8=1`) и содержит оптимизированную версию FSR 4 для BC-160 / RDNA 1: распакуйте в папку с `.exe` игры и запустите `setup_windows.bat`.
 
@@ -82,20 +82,20 @@ sudo reboot
 
 ### Which file to download
 
-1. **[BC160-AllInOne-26.11.2-KMD2210-FSR4-RDNA1.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.0/BC160-AllInOne-26.11.2-KMD2210-FSR4-RDNA1.7z)** — **Main edition (recommended for most users)**
+1. **[BC160-AllInOne-26.11.2-KMD2210-FSR4-RDNA1.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.1/BC160-AllInOne-26.11.2-KMD2210-FSR4-RDNA1.7z)** — **Main edition (recommended for most users)**
    - Full 1-click driver + **built-in fast FSR 4** (appears natively in games with FSR 3.1 / FSR 4 without OptiScaler), **Anti-Lag 2**, and **FSR Frame Generation**.
    - Adds a small tray icon next to the clock:
      - **Green icon** — FSR 4 ON (for singleplayer games).
      - **Red icon** — 100% stock signed AMD files (for multiplayer games with anti-cheats like PUBG, Fortnite, Valorant, Apex).
      - Right-click or double-click to switch instantly without rebooting.
 
-2. **[BC160-AllInOne-26.11.2-KMD2210.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.0/BC160-AllInOne-26.11.2-KMD2210.7z)** — **Standard edition (no FSR 4)**
+2. **[BC160-AllInOne-26.11.2-KMD2210.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.1/BC160-AllInOne-26.11.2-KMD2210.7z)** — **Standard edition (no FSR 4)**
    - Same full driver with 100% unmodified AMD-signed files and no switcher. Best if you mostly play competitive multiplayer games with strict anti-cheats.
 
-3. **[AMD-UMD-Swapper-v1.2.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.0/AMD-UMD-Swapper-v1.2.zip)** — **Standalone script** (~24 KB)
+3. **[AMD-UMD-Swapper-v1.2.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.1/AMD-UMD-Swapper-v1.2.zip)** — **Standalone script** (~24 KB)
    - For advanced users who want to manually swap in any future AMD driver release.
 
-4. **[OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.0/OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip)** — **Pre-configured OptiScaler with fast RDNA 1 FSR 4**
+4. **[OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.2.1/OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip)** — **Pre-configured OptiScaler with fast RDNA 1 FSR 4**
    - For singleplayer games without native FSR 3.1 / FSR 4 that support DLSS, XeSS, or FSR 2.
    - Pre-configured (`Fsr4ForceEnableInt8=1`) with the optimized BC-160 / RDNA 1 DLL: extract into the game's `.exe` folder and run `setup_windows.bat`.
 
