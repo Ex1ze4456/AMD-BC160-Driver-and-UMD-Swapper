@@ -42,10 +42,23 @@
 
 ### Как это работает (коротко)
 - На BC-160 свежие драйверы AMD целиком не работают (дают белый экран), поэтому в сборке стабильная основа сочетается со свежей графикой от **Adrenalin 26.11.2** — новые игры не вылетают и выдают нормальный FPS.
-- Подходит для карт **с распаянным видеовыходом** и **без видеовыхода («слепых»)**, в том числе в связке со встройкой **Intel** или **AMD Ryzen** (5600G, 5700G и т.д.).
+- Подходит для карт **с распаянным видеовыходом** и **без видеовыхода («слепых»)**, в том числе в связке со встройкой **Intel**, картой **NVIDIA** (Kepler+) или **AMD Ryzen AM4 Vega** (2000G–5000G).
 - **Secure Boot** отключать не нужно.
-- Работают **Adrenalin 26.11.2**, **запись ReLive**, **MSI Afterburner** и встроенный патчер **MorePowerTool** (пункт `[6]` в меню).
+- Работают **Adrenalin 26.11.2**, **запись ReLive**, **управление вентиляторами (Adrenalin / FanControl)**, **MSI Afterburner** и встроенный патчер **MorePowerTool** (пункт `[6]` в меню).
 - В любой момент можно откатиться назад в 1 клик (пункт `[5]`).
+
+### Совместимость встроек и «затычек» (для слепой BC-160 на Windows)
+
+Если у вашей BC-160 **нет распаянного Mini-DP**, картинка выводится через встройку процессора или вторую видеокарту. Перед сборкой проверьте таблицу ниже:
+
+| Встройка / вторая карта | Статус (Windows 10/11) | Комментарий |
+|---|---|---|
+| **Intel iGPU (4-е пок. Haswell+ / лучше 6-е пок. Skylake+)** | Отлично | HD 4600, HD 530, UHD 630/730/770, Iris Xe. Отдельный драйвер Intel — ноль конфликтов с AMD, DX11/DX12/Vulkan работают штатно. |
+| **NVIDIA (Kepler / Maxwell / Pascal / Turing+)** | Отлично | **`GT 1030`** — лучший недорогой вариант (HDMI 2.0, WDDM 3.x). Также `GTX 650 / 750 / 750 Ti / 1050`, `GT 710` *(строго GK208 Kepler)*, `GT 730` *(строго GDDR5 Kepler)* на драйвере 470+. |
+| **AMD Ryzen AM4 APU (Vega: 2000G–5000G)** | Работает | `2200G / 3200G / 4600G / 5600G / 5700G` и т.д. При установке нажмите **`Y`** на запрос `FlexAPU`. |
+| **AMD Ryzen AM5 iGPU (RDNA 2/3: 7000 / 8000G / 9000)** | Не подходит | `610M / 740M / 760M / 780M` (Ryzen 7600X, 7700, 8600G, 9600X и др.) несовместимы с ядром KMD 2210 (циклический ребут Win 11). Варианты: распаять Mini-DP и отключить встройку в BIOS, поставить NVIDIA-затычку (`GT 1030`) или использовать **Linux**. |
+| **NVIDIA Fermi (драйвер 391.35)** | Не подходит | `GT 610 / 620 / 630 (Fermi) / GT 730 DDR3 (GF108) / GTX 400–500`. Нет нормального DX12/Vulkan passthrough — современные игры вылетают при запуске (работает только старый DX9/DX11). |
+| **AMD TeraScale (`HD 5000 / HD 6000`)** | Не подходит | `HD 6570` и др. — старый драйвер без DX12/Vulkan и прямой конфликт системных файлов AMD с BC-160. |
 
 *Подробное техническое описание лежит в `README.txt` внутри архива драйвера.*
 
@@ -97,10 +110,21 @@ sudo reboot
 4. Reboot once and reset Shader Cache in Adrenalin (*Gaming → Graphics → Reset Shader Cache*).
 
 ### Key features
-- Works on both **display-modded** and **headless ("blind") BC-160** cards, including **Intel** and **AMD Ryzen APU** (5600G, 5700G, etc.) hybrid setups.
+- Works on both **display-modded** and **headless ("blind") BC-160** cards, including **Intel iGPU**, **NVIDIA Kepler+**, and **AMD Ryzen AM4 Vega APU** (2000G–5000G) hybrid setups.
 - Works with **Secure Boot ON** (no Test Signing required).
-- Includes **DX12, Vulkan 1.4, OpenGL 4.6, Adrenalin 26.11.2, Native ReLive recording, MSI Afterburner support, MorePowerTool patcher (`[6]`)**, and **1-click rollback (`[5]`)**.
+- Includes **DX12, Vulkan 1.4, OpenGL 4.6, Adrenalin 26.11.2, Native ReLive recording, FanControl / Adrenalin fan tuning, MSI Afterburner support, MorePowerTool patcher (`[6]`)**, and **1-click rollback (`[5]`)**.
 - Full technical details are included in `README.txt` inside the driver archive.
+
+### iGPU & Secondary GPU Compatibility (Headless BC-160 on Windows)
+
+| Display iGPU / Secondary GPU | Windows 10/11 Status | Notes |
+|---|---|---|
+| **Intel iGPU (4th gen Haswell+ / ideal 6th gen Skylake+)** | Best | HD 4600, HD 530, UHD 630/730/770, Iris Xe. Separate Intel driver, zero AMD conflict, full DX11/DX12/Vulkan passthrough. |
+| **NVIDIA (Kepler / Maxwell / Pascal / Turing+)** | Best | **`GT 1030`** is the top budget pick. Also `GTX 650 / 750 / 750 Ti / 1050`, `GT 710` *(GK208 Kepler only)*, `GT 730` *(GDDR5 Kepler only)* on driver 470+. |
+| **AMD Ryzen AM4 APU (Vega: 2000G–5000G)** | Supported | `2200G / 3200G / 4600G / 5600G / 5700G`, etc. Press **`Y`** on the `FlexAPU` prompt during install. |
+| **AMD Ryzen AM5 iGPU (RDNA 2/3: 7000 / 8000G / 9000)** | Incompatible | `610M / 740M / 760M / 780M` bootloops Windows 11 with KMD 2210. Use a Mini-DP modded BC-160 with iGPU disabled in BIOS, add an NVIDIA Kepler+ display card (`GT 1030`), or run **Linux**. |
+| **NVIDIA Fermi (legacy 391.35 driver)** | Incompatible | `GT 610 / 620 / 630 (Fermi) / GT 730 DDR3 (GF108) / GTX 400–500` lack modern DX12/Vulkan swapchain passthrough (modern games crash on launch). |
+| **AMD TeraScale (`HD 5000 / HD 6000`)** | Incompatible | `HD 6570`, etc. — legacy WDDM 1.x driver, no DX12/Vulkan, conflicts with AMD system DLLs. |
 
 ### Linux: Unlock Display & Video Codec
 Unlock disabled DCN (display) and VCN (hardware video) on Linux in one command (handles VRAM patch, initramfs, and bootloader automatically):
