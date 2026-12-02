@@ -4,7 +4,7 @@
 > - Единый архив с автоопределением AM5 iGPU (ставит `KMD 2319 WDDM 3.2 BETA` + `FlexAPU 2319` для слепых BC-160 и `KMD 2210` для Mini-DP / AM4 / Intel).
 > - Принудительная привязка `AMD Radeon Pro 5600M` через SetupAPI (без `Pro v540` / `v520` и без правки INF).
 > - Фикс пустой вкладки **Производительность → Настройка (Tuning)** в обычном Adrenalin `26.11.2` через локальный `CNext OD8 Bridge` (`System32` остаётся 100% подписанным AMD).
-> - Разблокировка записи ReLive (`Edition=Adrenalin`), поддержка VR (`WVR64.msi`, `Khronos\Vulkan\Drivers`, снятие лимита 1080p), авто-лог + авто-диагностика на Рабочий стол, а в спец-сборке — обновлённый **FSR 4.1.2 Lite RDNA1**.
+> - Разблокировка записи ReLive (`Edition=Adrenalin`), поддержка VR (`WVR64.msi`, `Khronos\Vulkan\Drivers`, снятие лимита 1080p), авто-лог + авто-диагностика на Рабочий стол, а в спец-сборке — нативный **FSR 4.0.2 RDNA1**.
 <!-- /v1.3.0-beta-banner -->
 
 # AMD BC-160 Driver & UMD Swapper
