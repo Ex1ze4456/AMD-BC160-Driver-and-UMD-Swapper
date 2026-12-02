@@ -15,7 +15,7 @@
 
 1. **[BC160-AllInOne-26.11.2-DualKMD-2210-2319-FSR4-RDNA1-v1.3.1.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.1/BC160-AllInOne-26.11.2-DualKMD-2210-2319-FSR4-RDNA1-v1.3.1.7z)** — **основная версия (выбирают почти все)**
    - Единый пакет с двумя подписанными ядрами WHQL (**KMD `2210`** для Mini-DP / AM4 / Intel / NVIDIA + **KMD `2319` WDDM 3.2 BETA** для «слепых» BC-160 на AM5).
-   - Ползунки **Производительность → Настройка (Tuning)** в обычном Adrenalin `26.11.2` работают **сразу после установки без MorePowerTool** (встроен безопасный стоковый SPPT `1570 МГц / 175 Вт` + `CNext OD8 Bridge`).
+   - Ползунки **Производительность → Настройка (Tuning)** в обычном Adrenalin `26.11.2` работают **сразу после установки без MorePowerTool** (встроен безопасный SPPT `1800 МГц / 750–1100 мВ / 190 Вт` + `CNext OD8 Bridge` + автоперезапуск карты).
    - Встроенный быстрый **FSR 4.0.2 RDNA1** (без OptiScaler), **Anti-Lag 2** и **генерация кадров** + иконка в трее:
      - **Зелёная иконка** — FSR 4 включён (для одиночных игр).
      - **Красная иконка** — чистый оригинал AMD (для онлайн-игр с античитами: PUBG, Fortnite, Valorant, Apex и т.д., переключение за секунду без перезагрузки).
@@ -41,7 +41,7 @@
 4. Перезагрузите ПК один раз и сбросьте кэш шейдеров в Adrenalin (*Игры → Видеокарта → Сбросить кэш шейдеров*).
 
 ### Что нового в `v1.3.1`
-- **Ползунки частот/вольтажа/кулеров работают сразу без MorePowerTool:** установщик автоматически записывает безопасный стоковый `PP_PhmSoftPowerPlayTable` (стоковые `1570 МГц`, `175 Вт` и стоковый вентилятор, но снято майнинговое ограничение `725–930 мВ` → открыты `750–1150 мВ` и запас до `2000 МГц`, уже существующие кастомные профили MPT не перезаписываются) + локальный `CNext OD8 Bridge` в папке Adrenalin (`System32` остаётся 100% подписанным AMD).
+- **Ползунки частот/вольтажа/кулеров работают сразу без MorePowerTool:** установщик автоматически записывает безопасный `PP_PhmSoftPowerPlayTable` (`1800 МГц`, `750–1100 мВ`, `190 Вт`, кулер `2500 RPM / 65°C`, автоперезапуск карты для мгновенной активации `GFXCLK_CURVE`; уже существующие кастомные профили MPT не перезаписываются) + локальный `CNext OD8 Bridge` в папке Adrenalin (`System32` остаётся 100% подписанным AMD).
 - **Dual-KMD (`2210` + `2319 AM5 BETA`) + автоопределение видеовыхода монитора (`DEVPKEY_Device_Parent`):** скрипт проверяет, в какую видеокарту физически воткнут монитор (`BC-160 Mini-DP`, `AM5 iGPU`, `AMD APU`, `Intel iGPU`, `NVIDIA GPU`), чтобы случайно не поставить `KMD 2319` на Mini-DP.
 - **Гарантированная привязка `AMD Radeon Pro 5600M`** через Windows SetupAPI (без серверных `Pro v540 / v520` и без нарушения подписи `u0412789.cat` / **Secure Boot ON**).
 - **Обычный Adrenalin `26.11.2` (НЕ Pro) + запись ReLive + поддержка VR:** подписанный `WVR64.msi`, регистрация `Khronos\Vulkan\Drivers`, снят лимит `KMD_DalWirelessLimit1080p = 0`, проверка `LiquidVR` и `AMF`.
@@ -87,7 +87,7 @@ sudo reboot
 
 1. **[BC160-AllInOne-26.11.2-DualKMD-2210-2319-FSR4-RDNA1-v1.3.1.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.1/BC160-AllInOne-26.11.2-DualKMD-2210-2319-FSR4-RDNA1-v1.3.1.7z)** — **Main edition (recommended for most users)**
    - Unified Dual-KMD WHQL package (**KMD `2210`** for Mini-DP / AM4 / Intel / NVIDIA + **KMD `2319` WDDM 3.2 BETA** for headless BC-160 on AM5).
-   - **Adrenalin `26.11.2` Performance → Tuning sliders work immediately out of the box without MorePowerTool** (built-in stock-safe SPPT `1570 MHz / 175 W` + local `CNext OD8 Bridge`).
+   - **Adrenalin `26.11.2` Performance → Tuning sliders work immediately out of the box without MorePowerTool** (built-in safe SPPT `1800 MHz / 750–1100 mV / 190 W` + local `CNext OD8 Bridge` + automatic GPU restart).
    - Built-in fast **FSR 4.0.2 RDNA1** (no OptiScaler), **Anti-Lag 2**, and **FSR Frame Generation** + tray switcher:
      - **Green icon** — FSR 4 ON (singleplayer games).
      - **Red icon** — 100% stock signed AMD files (multiplayer games with anti-cheats like PUBG, Fortnite, Valorant, Apex; instant switch without reboot).
@@ -113,7 +113,7 @@ sudo reboot
 4. Reboot once and reset Shader Cache in Adrenalin (*Gaming → Graphics → Reset Shader Cache*).
 
 ### Key features (`v1.3.1`)
-- **Out-of-the-box Tuning sliders without MorePowerTool:** writes a stock-safe `PP_PhmSoftPowerPlayTable` (`1570 MHz` default boost, `175 W`, stock fan, unlocked `750–1150 mV` & `2000 MHz` headroom; existing custom MPT tables are preserved) + local `CNext OD8 Bridge` while keeping `System32`/`SysWOW64` 100% AMD-signed.
+- **Out-of-the-box Tuning sliders without MorePowerTool:** writes a safe `PP_PhmSoftPowerPlayTable` (`1800 MHz`, `750–1100 mV`, `190 W`, `2500 RPM / 65°C` fan + automatic GPU restart to unlock `GFXCLK_CURVE` immediately; existing custom MPT tables are preserved) + local `CNext OD8 Bridge` while keeping `System32`/`SysWOW64` 100% AMD-signed.
 - **Automatic Display Output Detection (`DEVPKEY_Device_Parent`) + Dual-KMD (`2210` + `2319 AM5 BETA`)** with **Secure Boot ON**.
 - **Guaranteed `AMD Radeon Pro 5600M` profile** via Windows SetupAPI (no `Pro v540 / v520` hijack, untouched signed INF/CAT).
 - **Normal Adrenalin `26.11.2` (not Pro) + Native ReLive + VR support** (`WVR64.msi`, `Khronos\Vulkan\Drivers`, `KMD_DalWirelessLimit1080p = 0`, LiquidVR/AMF diagnostics), **auto-logging**, **MorePowerTool patcher (`[6]`)**, and **1-click rollback (`[5]`)**.
