@@ -3,7 +3,6 @@
 Готовые драйверы в 1 клик для **AMD BC-160** (и Radeon Pro 5600M) под Windows 10/11 и Linux. Работает со всеми современными играми (DX12, Vulkan 1.4, OpenGL 4.6), **Adrenalin 26.11.2 + Tuning из коробки (без MorePowerTool) + запись ReLive + VR**, **Secure Boot ON** и опциональным **FSR 4.0.2 RDNA1 без OptiScaler**.
 
 [![Telegram](https://img.shields.io/badge/Telegram-@Ex1zeQuat-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/Ex1zeQuat)
-[![Bot](https://img.shields.io/badge/Support_Bot-@Ex1zeUMDbot-0088cc?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/Ex1zeUMDbot)
 [![Release](https://img.shields.io/github/v/release/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper?style=for-the-badge&color=red)](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/latest)
 
 [Русский](#русский) | [English](#english) | [Linux](#linux-разблокировка-видеовыхода-и-кодеков) | [Telegram (@Ex1zeQuat)](https://t.me/Ex1zeQuat)
@@ -46,7 +45,7 @@
 - **Dual-KMD (`2210` + `2319 AM5 BETA`) + автоопределение видеовыхода монитора (`DEVPKEY_Device_Parent`):** скрипт проверяет, в какую видеокарту физически воткнут монитор (`BC-160 Mini-DP`, `AM5 iGPU`, `AMD APU`, `Intel iGPU`, `NVIDIA GPU`), чтобы случайно не поставить `KMD 2319` на Mini-DP.
 - **Гарантированная привязка `AMD Radeon Pro 5600M`** через Windows SetupAPI (без серверных `Pro v540 / v520` и без нарушения подписи `u0412789.cat` / **Secure Boot ON**).
 - **Обычный Adrenalin `26.11.2` (НЕ Pro) + запись ReLive + поддержка VR:** подписанный `WVR64.msi`, регистрация `Khronos\Vulkan\Drivers`, снят лимит `KMD_DalWirelessLimit1080p = 0`, проверка `LiquidVR` и `AMF`.
-- **Авто-лог и авто-диагностика:** после установки на Рабочий стол сохраняются `BC160_FullInstall_*.log` и `BC160_Diagnostics_*.txt` — удобно сразу отправить в бот [`@Ex1zeUMDbot`](https://t.me/Ex1zeUMDbot).
+- **Авто-лог и авто-диагностика:** после установки на Рабочий стол сохраняются `BC160_FullInstall_*.log` и `BC160_Diagnostics_*.txt` — удобно сразу отправить в чат [`@Ex1zeQuat`](https://t.me/Ex1zeQuat) или нейросети при проблемах.
 - В любой момент можно откатиться назад в 1 клик (пункт `[5]`) или пропатчить MorePowerTool для расширенного разгона (пункт `[6]`).
 
 ### Совместимость встроек и «затычек» (для слепой BC-160 на Windows)
@@ -78,7 +77,6 @@ sudo reboot
 
 ### Контакты
 - **Telegram-канал автора:** [@Ex1zeQuat](https://t.me/Ex1zeQuat) — обновления, тесты и гайды по BC-160.
-- **Бот техподдержки (принимает `.txt` логи диагностики):** [@Ex1zeUMDbot](https://t.me/Ex1zeUMDbot).
 - *Используйте на свой страх и риск. Все компоненты драйвера AMD принадлежат Advanced Micro Devices, Inc.*
 
 ---
@@ -144,5 +142,5 @@ sudo reboot
 Check status: `sudo python3 bc160_linux_unlock.py --status`. Full rollback: `--uninstall`.
 
 ### Links & License
-- **Author's Telegram:** [@Ex1zeQuat](https://t.me/Ex1zeQuat) | **Support Bot:** [@Ex1zeUMDbot](https://t.me/Ex1zeUMDbot)
+- **Author's Telegram:** [@Ex1zeQuat](https://t.me/Ex1zeQuat)
 - Use at your own risk. All AMD driver binaries belong to Advanced Micro Devices, Inc. [MIT License](LICENSE)
