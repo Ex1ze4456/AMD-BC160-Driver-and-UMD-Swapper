@@ -1,3 +1,12 @@
+<!-- v1.3.0-beta-banner -->
+> [!NOTE]
+> **Новая бета [`v1.3.0-beta`](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/tag/v1.3.0-beta) (Dual-KMD `2210` + `2319` для слепых карт на AM5):**
+> - Единый архив с автоопределением AM5 iGPU (ставит `KMD 2319 WDDM 3.2 BETA` + `FlexAPU 2319` для слепых BC-160 и `KMD 2210` для Mini-DP / AM4 / Intel).
+> - Принудительная привязка `AMD Radeon Pro 5600M` через SetupAPI (без `Pro v540` / `v520` и без правки INF).
+> - Фикс пустой вкладки **Производительность → Настройка (Tuning)** в обычном Adrenalin `26.11.2` через локальный `CNext OD8 Bridge` (`System32` остаётся 100% подписанным AMD).
+> - Разблокировка записи ReLive (`Edition=Adrenalin`), поддержка VR (`WVR64.msi`, `Khronos\Vulkan\Drivers`, снятие лимита 1080p), авто-лог + авто-диагностика на Рабочий стол, а в спец-сборке — обновлённый **FSR 4.1.2 Lite RDNA1**.
+<!-- /v1.3.0-beta-banner -->
+
 # AMD BC-160 Driver & UMD Swapper
 
 Готовые драйверы в 1 клик для **AMD BC-160** (и Radeon Pro 5600M) под Windows 10/11 и Linux. Работает со всеми современными играми (DX12, Vulkan 1.4, OpenGL 4.6), **Adrenalin 26.11.2 + запись ReLive**, **Secure Boot ON** и опциональным **FSR 4 без OptiScaler**.
