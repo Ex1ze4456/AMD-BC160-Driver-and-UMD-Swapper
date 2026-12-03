@@ -31,14 +31,18 @@
 
 ### Как установить
 
+> [!CAUTION]
+> **ОБЯЗАТЕЛЬНО ОТКЛЮЧИТЕ ИНТЕРНЕТ** (вытащите LAN-кабель / выключите Wi-Fi) **до удаления старых драйверов и на всё время установки!**
+> Иначе Центр обновления Windows (Windows Update) в фоне подтянет свой драйвер AMD, перезапишет ядро KMD и сломает установку (Ошибка Код 31 / чёрный или белый экран). Включайте интернет обратно **только после полной установки и перезагрузки ПК**.
+
 > [!IMPORTANT]
-> - Если раньше стояли другие драйверы AMD, сначала удалите их через **DDU (Display Driver Uninstaller)** и перезагрузите ПК.
+> - Если раньше стояли другие драйверы AMD, сначала удалите их через **DDU (Display Driver Uninstaller)** (при отключённом интернете!) и перезагрузите ПК.
 > - **Поддержка встроек AM5 (`KMD 2319`) находится в статусе BETA** и предназначена **только для «слепых» BC-160** (монитор подключён в материнскую плату AM5). Если у вас BC-160 с **распаянным Mini-DP**, используйте стабильное ядро **KMD `2210`** (установщик сам определит, к какой видеокарте подключён монитор).
 
-1. Распакуйте скачанный архив в любую папку.
+1. **Отключите интернет (LAN / Wi-Fi)** и распакуйте скачанный архив в любую папку.
 2. Запустите **`Install_BC160.bat`** (запросит права администратора) и выберите язык интерфейса (**Русский** или **English**).
 3. Нажмите **`1`** и `Enter` — установщик сам определит видеовыход монитора, подберёт ядро, привяжет профиль **`AMD Radeon Pro 5600M`**, разблокирует Tuning, поставит Adrenalin + ReLive + VR и сохранит авто-лог на Рабочий стол.
-4. Перезагрузите ПК один раз и сбросьте кэш шейдеров в Adrenalin (*Игры → Видеокарта → Сбросить кэш шейдеров*).
+4. Перезагрузите ПК один раз, **только после этого включите интернет обратно** и сбросьте кэш шейдеров в Adrenalin (*Игры → Видеокарта → Сбросить кэш шейдеров*).
 
 ### Что нового в `v1.3.1`
 - **Ползунки частот/вольтажа/кулеров работают сразу без MorePowerTool:** установщик автоматически записывает безопасный `PP_PhmSoftPowerPlayTable` (`1800 МГц`, `750–1100 мВ`, `190 Вт`, кулер `2500 RPM / 65°C`, автоперезапуск карты для мгновенной активации `GFXCLK_CURVE`; уже существующие кастомные профили MPT не перезаписываются) + локальный `CNext OD8 Bridge` в папке Adrenalin (`System32` остаётся 100% подписанным AMD).
@@ -103,14 +107,18 @@ sudo reboot
 
 ### How to install
 
+> [!CAUTION]
+> **MANDATORY: DISCONNECT FROM THE INTERNET** (unplug Ethernet / turn off Wi-Fi) **before running DDU and for the entire driver installation!**
+> Otherwise Windows Update will silently download and overwrite the AMD driver mid-install, breaking the KMD kernel (Code 31 / black or white screen). Reconnect to the internet **only after installation is complete and you have rebooted**.
+
 > [!IMPORTANT]
-> - If you previously had AMD drivers installed, remove them cleanly with **DDU (Display Driver Uninstaller)** and reboot first.
+> - If you previously had AMD drivers installed, remove them cleanly with **DDU (Display Driver Uninstaller)** (while offline!) and reboot first.
 > - **AM5 iGPU support (`KMD 2319`) is BETA** and intended **only for headless ("blind") BC-160** cards outputting via the AM5 motherboard. For **Mini-DP** BC-160 cards, use stable **KMD `2210`** (the installer automatically detects which GPU your monitor is plugged into via `DEVPKEY_Device_Parent`).
 
-1. Extract the archive to any folder.
+1. **Disconnect from the internet (Ethernet / Wi-Fi)** and extract the archive to any folder.
 2. Run **`Install_BC160.bat`** (requests Administrator rights) and choose your UI language (**Russian** or **English**).
 3. Press **`1`** and `Enter` — everything installs automatically and saves install & diagnostic logs to your Desktop.
-4. Reboot once and reset Shader Cache in Adrenalin (*Gaming → Graphics → Reset Shader Cache*).
+4. Reboot once, **then reconnect to the internet**, and reset Shader Cache in Adrenalin (*Gaming → Graphics → Reset Shader Cache*).
 
 ### Key features (`v1.3.1`)
 - **Out-of-the-box Tuning sliders without MorePowerTool:** writes a safe `PP_PhmSoftPowerPlayTable` (`1800 MHz`, `750–1100 mV`, `190 W`, `2500 RPM / 65°C` fan + automatic GPU restart to unlock `GFXCLK_CURVE` immediately; existing custom MPT tables are preserved) + local `CNext OD8 Bridge` while keeping `System32`/`SysWOW64` 100% AMD-signed.
