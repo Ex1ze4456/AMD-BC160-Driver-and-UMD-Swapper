@@ -1,0 +1,27 @@
+{
+  "latest_version": "1.3.6",
+  "umd_version": "26.11.2",
+  "kmd_versions": "2210 + 2430 AM5",
+  "release_url": "https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/tag/v1.3.6",
+  "changelog_ru": "• Починен переключатель FSR 4 в трее (ошибка Stock -> Full412)\n• Починен запуск RDR 2 (убран дубль Vulkan в реестре)\n• Единый INF для AM5 KMD 2430 + отключение ULPS и PCIe ASPM",
+  "changelog_en": "• Fixed FSR 4 Tray Switcher (Stock -> Full412 verification error)\n• Fixed RDR 2 launch (removed duplicate Khronos Vulkan registry entry)\n• Unified AM5 KMD 2430 INF + forced ULPS & PCIe ASPM Off",
+  "delta": {
+    "min_from_version": "",
+    "requires_offline": false,
+    "fsr4_url": "",
+    "fsr4_sha256": "",
+    "fsr4_size": 0,
+    "clean_url": "",
+    "clean_sha256": "",
+    "clean_size": 0
+  },
+  "full": {
+    "requires_offline": true,
+    "fsr4_url": "https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.6/BC160-AllInOne-26.11.2-DualKMD-2210-2430-FSR4-RDNA1-v1.3.6.7z",
+    "fsr4_sha256": "D989C1CFCEAE3C0EDBFF16761A1C5E3396695E698C036717D18DB923D56069DE",
+    "fsr4_size": 1257029214,
+    "clean_url": "https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.6/BC160-AllInOne-26.11.2-DualKMD-2210-2430-v1.3.6.7z",
+    "clean_sha256": "29D0A7B64F45F0BA45DECDFE94431E34B4F1CFC9F4DBF6AACE22C251318C532F",
+    "clean_size": 1252505677
+  }
+}
