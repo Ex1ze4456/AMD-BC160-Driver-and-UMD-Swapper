@@ -11,9 +11,9 @@
 
 ## Русский
 
-### Что скачать (`v1.3.7` — Adrenalin 26.11.2 / Dual-KMD `2210` + `2430 AM5` + Автообновление в трее)
+### Что скачать (`v1.3.8` — Adrenalin 26.11.2 / Dual-KMD `2210` + `2430 AM5` + Hotfix установщика и AM5)
 
-1. **[BC160-AllInOne-26.11.2-DualKMD-2210-2430-FSR4-RDNA1-v1.3.7.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.7/BC160-AllInOne-26.11.2-DualKMD-2210-2430-FSR4-RDNA1-v1.3.7.7z)** — **основная версия (выбирают почти все)**
+1. **[BC160-AllInOne-26.11.2-DualKMD-2210-2430-FSR4-RDNA1-v1.3.8.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.8/BC160-AllInOne-26.11.2-DualKMD-2210-2430-FSR4-RDNA1-v1.3.8.7z)** — **основная версия (выбирают почти все)**
    - Единый пакет с двумя подписанными ядрами WHQL (**KMD `2210`** для Mini-DP / AM4 / Intel / NVIDIA + **единое унифицированное WDDM 3.2 ядро KMD `2430` (`u0412791_std_2430.inf`)** для «слепых» BC-160 на AM5 под Win10 и Win11).
    - **Автообновление в трее в 1 клик:** встроенный агент в трее сам проверяет новые релизы на GitHub, показывает уведомление, скачивает обновление с проверкой SHA-256 и запускает установку.
    - **Split-ADL + русский Adrenalin из коробки:** в `System32`/`SysWOW64` стоят 100% подписанные AMD DLL (`atiadlxx 7.22.20` на KMD 2210 / родной `7.24.30` на KMD 2430) — работают **FanControl**, **HWiNFO64**, **Afterburner**, **Cyberpunk 2077** и **RDR 2**; в приватной папке `CNext\` работает **Adrenalin `26.11.2`** (автоматически запускается на выбранном языке RU/EN) с полным Tuning.
@@ -24,16 +24,16 @@
      - **Синяя иконка (`4.1`)** — FSR 4.1.2 INT8 Full (сингл-игры).
      - **Красная иконка (`AC`)** — чистый оригинал AMD (для онлайн-игр с античитами: PUBG, Fortnite, Valorant, Apex, RDR 2; переключение за секунду без перезагрузки).
 
-2. **[BC160-AllInOne-26.11.2-DualKMD-2210-2430-v1.3.7.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.7/BC160-AllInOne-26.11.2-DualKMD-2210-2430-v1.3.7.7z)** — **чистая античит-версия (без FSR 4)**
+2. **[BC160-AllInOne-26.11.2-DualKMD-2210-2430-v1.3.8.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.8/BC160-AllInOne-26.11.2-DualKMD-2210-2430-v1.3.8.7z)** — **чистая античит-версия (без FSR 4)**
    - Всё то же самое (Dual-KMD `2210` + `2430`, автообновление в трее с синей иконкой `BC`, Split-ADL, русский Adrenalin, выбор SPPT, ReLive, VR-фиксы, авто-лог), но без патчей FSR 4. Удобно, если вы играете в основном в онлайн-игры с античитами.
 
-3. **[AMD-UMD-Swapper-v1.2.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.7/AMD-UMD-Swapper-v1.2.zip)** — **отдельный скрипт** (~24 КБ)
+3. **[AMD-UMD-Swapper-v1.2.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.8/AMD-UMD-Swapper-v1.2.zip)** — **отдельный скрипт** (~24 КБ)
    - Для тех, кто хочет самостоятельно подкидывать будущие версии UMD AMD поверх уже установленного драйвера.
 
-4. **[OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.7/OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip)** — **готовый OptiScaler с быстрым FSR 4 для RDNA 1**
+4. **[OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.8/OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip)** — **готовый OptiScaler с быстрым FSR 4 для RDNA 1**
    - Для одиночных игр без нативного FSR 3.1 / FSR 4, но с DLSS, XeSS или FSR 2 (`Fsr4ForceEnableInt8=1`).
 
-5. **[BC160-Linux-Unlocker.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.7/BC160-Linux-Unlocker.7z)** — **разблокировка видеовыхода и кодеков на Linux**
+5. **[BC160-Linux-Unlocker.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.8/BC160-Linux-Unlocker.7z)** — **разблокировка видеовыхода и кодеков на Linux**
 
 ### Как установить
 
@@ -50,17 +50,14 @@
 3. Нажмите **`1`** и `Enter` — установщик сам определит видеовыход монитора, подберёт ядро, привяжет профиль **`AMD Radeon Pro 5600M`**, настроит Split-ADL + Adrenalin + ReLive + VR-фиксы + автообновлятор в трее и сохранит авто-лог на Рабочий стол.
 4. Перезагрузите ПК один раз, **только после этого включите интернет обратно**.
 
-### Что нового в `v1.3.7`
-- **Встроенное автообновление в трее (для обеих версий — Clean и FSR 4):**
-  - Агент **`BC160_FSR4_Tray.exe`** теперь проверяет новые релизы на GitHub (раз в 12 часов или вручную по клику), подсвечивает иконку оранжевой точкой, показывает список изменений, скачивает нужную редакцию (`Clean` или `FSR4`) с проверкой **SHA-256** и в один клик запускает установку.
-  - В Clean-версии отображается аккуратная синяя иконка **`BC`** (только обновления, никаких патчей FSR 4 — 100% безопасно для античитов). Автопроверку можно выключить в меню трея.
-- **Полный фикс Red Dead Redemption 2 (`ERROR:FFFFFFFF`) и обновления «поверх старого драйвера»:**
-  - Автоматическая зачистка **всех** старых и дублирующих записей AMD в `HKLM\SOFTWARE\Khronos\Vulkan\Drivers` и `ImplicitLayers` (64 & 32-бит) при сохранении сторонних слоёв OBS / RTSS / Steam / Intel / NVIDIA.
-  - Автообновление системного `vulkan-1.dll` (`System32` / `SysWOW64`) до подписанного **`1.4.309.0`** в пару к `amdvlk64.dll 1.4.315`.
-  - Автоматическая очистка старых кэшей шейдеров AMD (`DxCache` / `VkCache` / `GLCache`) и кэша пайплайна RDR 2 (`sga_*`, не затрагивая `system.xml` и сохранения).
-  - При накате поверх `v1.3.4` / `v1.3.5` на AM5 установщик теперь принудительно обновляет старый пакет `u0412792` на единый унифицированный `u0412791_std_2430.inf`.
-  - Исправлен вывод версии `Shader Model` в `Collect_BC160_Diagnostics.ps1` на Windows 10 и обновление бэкапа DriverStore `amdxcffx64.dll` при смене ядра `2210 <-> 2430`.
-- Сохранены все улучшения `v1.3.6`: единый INF `u0412791_std_2430.inf` для AM5, ULPS Off + PCIe ASPM Off, Split-ADL (`FanControl`, `HWiNFO64`, `Cyberpunk 2077`), русский Adrenalin, выбор SPPT, VR-фиксы и **Secure Boot ON**.
+### Что нового в `v1.3.8`
+- **Критический фикс вылета установщика на `[Шаг 1/6]`:**
+  - Исправлена ошибка PowerShell `You cannot call a method on a null-valued expression` внутри `Get-DetectedAmdPciIds` на системах с AMD Audio / PSP / SMBus (Ryzen 5700G, B450/B550/AM5 и др.): второе регулярное выражение перезаписывало `$Matches[1]` до `.ToUpper()`. Добавлена фильтрация недисплейных PnP-классов (`MEDIA`, `USB`, `System`, `SecurityDevices`).
+- **Фиксы AM5 + слепая BC-160 (`KMD 2430` / Error Code 43):**
+  - `Set-HybridMode` больше не удаляет `KMD_EnableMultiadapter=1` с ключей видеоадаптеров `0000`/`0001` при двух GPU AMD на `KMD 2430` (соответствует `u0412791_std_2430.inf` и R.ID `SWDefaultGPU`).
+  - `Disable-UlpsAndPcieAspm` теперь очищает `C:\Windows\System32\AMD\amdkmpfd` и `C:\Program Files\AMD\amdkmpfd_in` (как R.ID `ATIBINSetup.cmd`) и выставляет `PP_GPUPowerDownEnabled=0` на BC-160, чтобы ядро не отключало слепую видеокарту.
+  - Убраны ложные `[WARN]` в диагностике (`Collect_BC160_Diagnostics.ps1`) для имени `Pro v540` на `KMD 2430` (это штатное имя в едином `u0412791_std_2430.inf`) и для родной `atiadlxx.dll 7.24.30.1582`.
+- Сохранены все улучшения `v1.3.7`: автообновление в трее в 1 клик (для Clean и FSR 4), фикс RDR 2 (`ERROR:FFFFFFFF`, зачистка `Khronos\Vulkan`, `vulkan-1.dll 1.4.309.0`, сброс `sga_*`), Split-ADL, русский Adrenalin `26.11.2`, выбор SPPT, VR-фиксы и **Secure Boot ON**.
 
 ### Совместимость встроек и «затычек» (для слепой BC-160 на Windows)
 
@@ -72,8 +69,8 @@
 | **NVIDIA (Kepler / Maxwell / Pascal / Turing+)** | Отлично | **`GT 1030`** — лучший недорогой вариант (HDMI 2.0, WDDM 3.x). Также `GTX 650 / 750 / 750 Ti / 1050`, `GT 710` *(строго GK208 Kepler)*, `GT 730` *(строго GDDR5 Kepler)* на драйвере 470+. |
 | **AMD Ryzen AM4 / Mobile Vega (2000G–5000G)** | Работает | `2200G / 3200G / 4600G / 5600G / 5700G` и др. Есть в ядре `KMD 2210` — при подключении монитора во встройку установщик сам предложит `FlexAPU 2210` (`Enter = Да`). |
 | **AMD Ryzen 6000 / 7020 (`Rembrandt` RDNA2 `6800H`, `RX 680` / `Mendocino`)** | Работает | `DEV_1681` / `164D` / `1506` полноценно есть в `amdkmdag_2210.sys` (DCN 3.1.5, SMU 13.0.1). |
-| **AMD Ryzen AM5 `7000` (`Raphael` `164E`: `7600X / 7700 / 7950X`, `RX 660`)** | **KMD `2430` (WDDM 3.2)** | В **`v1.3.7`** установщик ставит единый унифицированный `u0412791_std_2430.inf` (`32.0.13031.3015`, служба `amduw23g`) + ULPS Off + PCIe ASPM Off (**только для слепой BC-160**). *Если у вас BC-160 с **Mini-DP** на AM5 — используйте `KMD 2210` и отключите встройку в BIOS.* |
-| **AMD AM5 `8000G / 9000` (`15BF / 15C8 / 1900 / 13C0`)** | **KMD `2430` (WDDM 3.2)** | В **`v1.3.7`** установщик ставит единый `u0412791_std_2430.inf` (**только для слепой BC-160**). *Для BC-160 с **Mini-DP** на AM5 используйте `KMD 2210` и отключите встройку в BIOS.* |
+| **AMD Ryzen AM5 `7000` (`Raphael` `164E`: `7600X / 7700 / 7950X`, `RX 660`)** | **KMD `2430` (WDDM 3.2)** | В **`v1.3.8`** установщик ставит единый унифицированный `u0412791_std_2430.inf` (`32.0.13031.3015`, служба `amduw23g`) + `KMD_EnableMultiadapter=1` + чистка `amdkmpfd` + `PP_GPUPowerDownEnabled=0` + ULPS/ASPM Off (**только для слепой BC-160**). *Если у вас BC-160 с **Mini-DP** на AM5 — используйте `KMD 2210` и отключите встройку в BIOS.* |
+| **AMD AM5 `8000G / 9000` (`15BF / 15C8 / 1900 / 13C0`)** | **KMD `2430` (WDDM 3.2)** | В **`v1.3.8`** установщик ставит единый `u0412791_std_2430.inf` + фиксы AM5 Multiadapter/amdkmpfd (**только для слепой BC-160**). *Для BC-160 с **Mini-DP** на AM5 используйте `KMD 2210` и отключите встройку в BIOS.* |
 | **NVIDIA Fermi (драйвер 391.35)** | Не подходит | `GT 610 / 620 / 630 (Fermi) / GT 730 DDR3 (GF108) / GTX 400–500`. Нет нормального DX12/Vulkan passthrough — современные игры вылетают при запуске. |
 | **AMD TeraScale (`HD 5000 / HD 6000`)** | Не подходит | `HD 6570` и др. — старый драйвер без DX12/Vulkan и прямой конфликт системных файлов AMD с BC-160. |
 
@@ -97,9 +94,9 @@ sudo reboot
 
 ## English
 
-### Which file to download (`v1.3.7` — Adrenalin 26.11.2 / Dual-KMD `2210` + `2430 AM5` + Tray Auto-Updater)
+### Which file to download (`v1.3.8` — Adrenalin 26.11.2 / Dual-KMD `2210` + `2430 AM5` + Installer & AM5 Hotfix)
 
-1. **[BC160-AllInOne-26.11.2-DualKMD-2210-2430-FSR4-RDNA1-v1.3.7.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.7/BC160-AllInOne-26.11.2-DualKMD-2210-2430-FSR4-RDNA1-v1.3.7.7z)** — **Main edition (recommended for most users)**
+1. **[BC160-AllInOne-26.11.2-DualKMD-2210-2430-FSR4-RDNA1-v1.3.8.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.8/BC160-AllInOne-26.11.2-DualKMD-2210-2430-FSR4-RDNA1-v1.3.8.7z)** — **Main edition (recommended for most users)**
    - Unified Dual-KMD WHQL package (**KMD `2210`** for Mini-DP / AM4 / Intel / NVIDIA + **unified WDDM 3.2 KMD `2430` (`u0412791_std_2430.inf`)** for headless BC-160 on AM5 under Windows 10 & 11).
    - **1-Click Tray Auto-Updater:** checks GitHub for new releases, notifies you with a badge, verifies SHA-256, and launches the update in one click.
    - **Split-ADL + Auto UI Language:** 100% AMD-signed `atiadlxx` in `System32`/`SysWOW64` (`7.22.20` on KMD 2210 / native `7.24.30` on KMD 2430 — fixes **FanControl**, **HWiNFO64**, **Afterburner**, **Cyberpunk 2077**, **RDR 2**), while **Adrenalin `26.11.2`** launches in your chosen RU/EN language with full Tuning.
@@ -110,16 +107,16 @@ sudo reboot
      - **Blue icon (`4.1`)** — FSR 4.1.2 INT8 Full (singleplayer).
      - **Red icon (`AC`)** — 100% stock signed AMD files (multiplayer anti-cheat safe; instant switch without reboot).
 
-2. **[BC160-AllInOne-26.11.2-DualKMD-2210-2430-v1.3.7.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.7/BC160-AllInOne-26.11.2-DualKMD-2210-2430-v1.3.7.7z)** — **Standard anti-cheat clean edition (no FSR 4)**
+2. **[BC160-AllInOne-26.11.2-DualKMD-2210-2430-v1.3.8.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.8/BC160-AllInOne-26.11.2-DualKMD-2210-2430-v1.3.8.7z)** — **Standard anti-cheat clean edition (no FSR 4)**
    - Same full driver (Dual-KMD `2210` + `2430`, 1-click Tray Auto-Updater with blue `BC` icon, Split-ADL, SPPT choice, ReLive, VR fixes, Auto-Log) with 100% unmodified AMD-signed DX12 files and zero FSR 4 hooks.
 
-3. **[AMD-UMD-Swapper-v1.2.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.7/AMD-UMD-Swapper-v1.2.zip)** — **Standalone script** (~24 KB)
+3. **[AMD-UMD-Swapper-v1.2.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.8/AMD-UMD-Swapper-v1.2.zip)** — **Standalone script** (~24 KB)
    - For advanced users who want to manually swap in future AMD UMD releases.
 
-4. **[OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.7/OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip)** — **Pre-configured OptiScaler with fast RDNA 1 FSR 4**
+4. **[OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.8/OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip)** — **Pre-configured OptiScaler with fast RDNA 1 FSR 4**
    - For singleplayer games without native FSR 3.1 / FSR 4 that support DLSS, XeSS, or FSR 2 (`Fsr4ForceEnableInt8=1`).
 
-5. **[BC160-Linux-Unlocker.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.7/BC160-Linux-Unlocker.7z)** — **Linux Display & Video Codec Unlocker**
+5. **[BC160-Linux-Unlocker.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.8/BC160-Linux-Unlocker.7z)** — **Linux Display & Video Codec Unlocker**
 
 ### How to install
 
@@ -136,16 +133,14 @@ sudo reboot
 3. Press **`1`** and `Enter` — everything installs automatically and saves install & diagnostic logs to your Desktop.
 4. Reboot once, **then reconnect to the internet**.
 
-### What's new in `v1.3.7`
-- **Built-in 1-Click Tray Auto-Updater (included in both Clean and FSR 4 editions):**
-  - `BC160_FSR4_Tray.exe` checks GitHub automatically (every 12 hours or on demand), highlights new releases with a tray badge, verifies **SHA-256**, and launches the installer in one click.
-  - Clean edition runs with a blue **`BC`** tray icon (updates only, zero FSR 4 modifications, 100% anti-cheat safe).
-- **Complete Red Dead Redemption 2 (`ERROR:FFFFFFFF`) & over-install fix:**
-  - Purges **all** stale/duplicate AMD entries from `HKLM\SOFTWARE\Khronos\Vulkan\Drivers` and `ImplicitLayers` (64-bit & 32-bit) while preserving third-party layers (OBS / RTSS / Steam / Intel / NVIDIA).
-  - Auto-updates `System32`/`SysWOW64\vulkan-1.dll` to signed **`1.4.309.0`** to match `amdvlk64.dll 1.4.315`.
-  - Clears stale AMD shader caches (`DxCache` / `VkCache` / `GLCache`) and RDR 2 pipeline cache (`sga_*`, leaving `system.xml` and saves untouched).
-  - Forces unified `u0412791_std_2430.inf` upgrade when installing over older `v1.3.4`/`v1.3.5` AM5 packages (`u0412792`), fixes Win10 Shader Model reporting in `Collect_BC160_Diagnostics.ps1`, and refreshes DriverStore `amdxcffx64.dll` backup when switching kernels `2210 <-> 2430`.
-- Keeps all `v1.3.6` improvements: unified AM5 `KMD 2430` (`32.0.13031.3015` WDDM 3.2), ULPS Off + PCIe ASPM Off, Split-ADL (`FanControl`, `HWiNFO64`, `Cyberpunk 2077`), auto RU/EN Adrenalin UI language, interactive SPPT choice, VR fixes, auto-logging, diagnostics, and **Secure Boot ON**.
+### What's new in `v1.3.8`
+- **Critical installer crash fix on `[Step 1/6]`:**
+  - Fixed PowerShell `You cannot call a method on a null-valued expression` in `Get-DetectedAmdPciIds` on systems with AMD Audio / PSP / SMBus devices (Ryzen 5700G, B450/B550/AM5, etc.), where a second `-match` overwrote `$Matches[1]` before `.ToUpper()`. Added explicit filtering of non-display PnP classes (`MEDIA`, `USB`, `System`, `SecurityDevices`).
+- **AM5 + Headless BC-160 (`KMD 2430` / Error Code 43) fixes:**
+  - `Set-HybridMode` now preserves `KMD_EnableMultiadapter=1` on display adapter keys (`0000`/`0001`) on dual-GPU AMD AM5 `KMD 2430` systems (matching `u0412791_std_2430.inf` & R.ID `SWDefaultGPU`).
+  - `Disable-UlpsAndPcieAspm` now removes staged `C:\Windows\System32\AMD\amdkmpfd` and `C:\Program Files\AMD\amdkmpfd_in` folders (matching R.ID `ATIBINSetup.cmd`) and sets `PP_GPUPowerDownEnabled=0` on BC-160 so the kernel does not power down a headless card.
+  - Eliminated false `[WARN]` flags in `Collect_BC160_Diagnostics.ps1` for the expected `Pro v540` name under `KMD 2430` (`u0412791_std_2430.inf`) and native `atiadlxx.dll 7.24.30.1582`.
+- Keeps all `v1.3.7` improvements: 1-click Tray Auto-Updater (Clean & FSR 4), RDR 2 (`ERROR:FFFFFFFF`) fix, Split-ADL, auto RU/EN Adrenalin `26.11.2`, SPPT choice, VR fixes, auto-logging, diagnostics, and **Secure Boot ON**.
 
 ### iGPU & Secondary GPU Compatibility (Headless BC-160 on Windows)
 
@@ -155,8 +150,8 @@ sudo reboot
 | **NVIDIA (Kepler / Maxwell / Pascal / Turing+)** | Best | **`GT 1030`** is the top budget pick. Also `GTX 650 / 750 / 750 Ti / 1050`, `GT 710` *(GK208 Kepler only)*, `GT 730` *(GDDR5 Kepler only)* on driver 470+. |
 | **AMD Ryzen AM4 / Mobile Vega (2000G–5000G)** | Supported | `2200G / 3200G / 4600G / 5600G / 5700G`, etc. Supported in `KMD 2210` — installer auto-detects monitor on APU and defaults `FlexAPU 2210` to Yes. |
 | **AMD Ryzen 6000 / 7020 (`Rembrandt` RDNA2 `6800H`, `RX 680` / `Mendocino`)** | Supported | `DEV_1681` / `164D` / `1506` are natively present in `amdkmdag_2210.sys` (DCN 3.1.5, SMU 13.0.1). |
-| **AMD Ryzen AM5 `7000` (`Raphael` `164E`: `7600X / 7700 / 7950X`, `RX 660`)** | **KMD `2430` (WDDM 3.2)** | **`v1.3.7`** auto-selects unified `u0412791_std_2430.inf` (`32.0.13031.3015`, Win10+Win11) + ULPS Off + PCIe ASPM Off (**headless BC-160 only**). *For **Mini-DP** BC-160 on AM5, use `KMD 2210` and disable iGPU in BIOS.* |
-| **AMD AM5 `8000G / 9000` (`15BF / 15C8 / 1900 / 13C0`)** | **KMD `2430` (WDDM 3.2)** | **`v1.3.7`** auto-selects unified `u0412791_std_2430.inf` (**headless BC-160 only**). *For **Mini-DP** BC-160 on AM5, use `KMD 2210` and disable iGPU in BIOS.* |
+| **AMD Ryzen AM5 `7000` (`Raphael` `164E`: `7600X / 7700 / 7950X`, `RX 660`)** | **KMD `2430` (WDDM 3.2)** | **`v1.3.8`** auto-selects unified `u0412791_std_2430.inf` (`32.0.13031.3015`, Win10+Win11) + `KMD_EnableMultiadapter=1` + `amdkmpfd` cleanup + `PP_GPUPowerDownEnabled=0` + ULPS/ASPM Off (**headless BC-160 only**). *For **Mini-DP** BC-160 on AM5, use `KMD 2210` and disable iGPU in BIOS.* |
+| **AMD AM5 `8000G / 9000` (`15BF / 15C8 / 1900 / 13C0`)** | **KMD `2430` (WDDM 3.2)** | **`v1.3.8`** auto-selects unified `u0412791_std_2430.inf` + AM5 Multiadapter/amdkmpfd fixes (**headless BC-160 only**). *For **Mini-DP** BC-160 on AM5, use `KMD 2210` and disable iGPU in BIOS.* |
 | **NVIDIA Fermi (legacy 391.35 driver)** | Incompatible | `GT 610 / 620 / 630 (Fermi) / GT 730 DDR3 (GF108) / GTX 400–500` lack modern DX12/Vulkan swapchain passthrough. |
 | **AMD TeraScale (`HD 5000 / HD 6000`)** | Incompatible | `HD 6570`, etc. — legacy WDDM 1.x driver, no DX12/Vulkan, conflicts with AMD system DLLs. |
 
