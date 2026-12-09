@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-AMD BC-160 (Navi 12 / 1002:7360) Linux DCN (Display) & VCN (Video) Unlocker
+AMD BC-160 (Navi 12 / 1002:7360) Linux DCN (Display), VCN (Video) & DP Audio (1002:AB38) Unlocker
 by @Ex1zeQuat
 
 Что делает скрипт:
@@ -10,10 +10,15 @@ by @Ex1zeQuat
   3. Сохраняет пропатченный /lib/firmware/amdgpu/ip_discovery.bin (и бэкап оригинала).
   4. Автоматически вшивает ip_discovery.bin в initramfs (initramfs-tools / mkinitcpio / dracut).
   5. Автоматически добавляет amdgpu.discovery=2 в загрузчик (GRUB2 / systemd-boot / kernelstub / Limine).
+  6. [NEW v1.4.0] Разблокирует встроенный HDMI/DP аудиоконтроллер AMD BC-160 (PCI 1002:AB38)
+     через летучие регистры NBIO v2.3 (PCIEP_STRAP_MISC + RCC_BIF_STRAP0 + RCC_DEV0_EPF1_STRAP0)
+     и ставит systemd-сервис авторазлока при каждом запуске Linux (без прошивки VBIOS!).
 
 Использование:
-  sudo python3 bc160_linux_unlock.py              # Полная установка (патч + initramfs + загрузчик)
-  sudo python3 bc160_linux_unlock.py --status     # Проверить текущее состояние DCN/VCN и загрузчика
+  sudo python3 bc160_linux_unlock.py              # Полная установка (DCN + VCN + DP Audio)
+  sudo python3 bc160_linux_unlock.py --audio-only # Только живой разлок DP Audio (1002:AB38) + systemd
+  sudo python3 bc160_linux_unlock.py --no-audio   # Только DCN + VCN (без разлока аудио)
+  sudo python3 bc160_linux_unlock.py --status     # Проверить текущее состояние DCN/VCN/Audio и загрузчика
   sudo python3 bc160_linux_unlock.py --uninstall  # Полный откат всех изменений
   sudo python3 bc160_linux_unlock.py --dump-only  # Только сдампить и пропатчить ip_discovery.bin
 """
@@ -47,6 +52,9 @@ KERNEL_ARG = "amdgpu.discovery=2"
 MKINITCPIO_CONF = "/etc/mkinitcpio.conf.d/99-bc160-discovery.conf"
 DRACUT_CONF = "/etc/dracut.conf.d/99-bc160-discovery.conf"
 INITRAMFS_HOOK = "/etc/initramfs-tools/hooks/bc160-discovery"
+AUDIO_HELPER_PATH = "/usr/local/sbin/bc160-audio-unlock.py"
+AUDIO_SERVICE_PATH = "/etc/systemd/system/bc160-audio-unlock.service"
+AUDIO_DEVICE_ID = "0xab38"
 
 
 def run_cmd(cmd: list[str], check: bool = True) -> subprocess.CompletedProcess:
@@ -477,6 +485,166 @@ def configure_bootloader(enable: bool) -> list[str]:
     return touched
 
 
+def find_bc160_audio() -> Optional[str]:
+    for dev in sorted(glob.glob("/sys/bus/pci/devices/*")):
+        try:
+            with open(os.path.join(dev, "vendor")) as fv, open(os.path.join(dev, "device")) as fd:
+                if fv.read().strip().lower() == VENDOR_ID and fd.read().strip().lower() == AUDIO_DEVICE_ID:
+                    return dev
+        except OSError:
+            continue
+    return None
+
+
+def unlock_dp_audio_live(dev_path: str) -> bool:
+    """Разблокирует PCIe Function 1 (1002:AB38, HDMI/DP Audio) на Navi 12 через NBIO v2.3 BAR5."""
+    pm_path = os.path.join(dev_path, "power", "control")
+    orig_pm = None
+    if os.path.exists(pm_path):
+        try:
+            orig_pm = Path(pm_path).read_text().strip()
+            if orig_pm != "on":
+                Path(pm_path).write_text("on\n")
+        except OSError:
+            orig_pm = None
+
+    try:
+        res5 = os.path.join(dev_path, "resource5")
+        if not os.path.exists(res5):
+            print(f"[!] Не найден MMIO BAR5 ({res5}) — разлок DP Audio пропущен.")
+            return False
+
+        with open(res5, "r+b") as f:
+            mm = mmap.mmap(f.fileno(), 524288)
+            try:
+                def rreg32(reg_dw: int) -> int:
+                    return struct.unpack_from("<I", mm, reg_dw * 4)[0]
+
+                def wreg32(reg_dw: int, val: int) -> None:
+                    struct.pack_into("<I", mm, reg_dw * 4, val & 0xFFFFFFFF)
+
+                # Защита: проверяем якорь RCC_DEV0_EPF0_STRAP0 (0x0D31 == BAR5+0x34C4)
+                epf0 = rreg32(0x0D31)
+                if (epf0 & 0xFFFF) != 0x7360:
+                    print(f"[!] Якорь NBIO RCC_DEV0_EPF0_STRAP0=0x{epf0:08X} (ожидалось 0x....7360) — пропуск аудио.")
+                    return False
+
+                # 1. RCC_DEV0_EPF1_STRAP0 (0x0D3A == BAR5+0x34E8): STRAP_FUNC_EN_DEV0_F1 (бит 28)
+                epf1 = rreg32(0x0D3A)
+                new_epf1 = epf1 | 0x10000000
+                if (new_epf1 & 0xFFFF) == 0:
+                    new_epf1 = (new_epf1 & 0xFFFF0000) | 0xAB38
+                if new_epf1 != epf1:
+                    wreg32(0x0D3A, new_epf1)
+
+                # 2. PCIEP_STRAP_MISC (0x0D73 == BAR5+0x35CC): STRAP_MULTI_FUNC_EN (бит 10)
+                misc = rreg32(0x0D73)
+                if (misc & 0x00000400) == 0:
+                    wreg32(0x0D73, misc | 0x00000400)
+
+                # 3. RCC_BIF_STRAP0 (0x0D20 == BAR5+0x3480): STRAP_AUD_PIN (биты 19:18)
+                bif0 = rreg32(0x0D20)
+                if (bif0 & 0x000C0000) == 0:
+                    wreg32(0x0D20, bif0 | 0x00040000)
+
+                print(f"[+] NBIO v2.3 DP Audio разблокирован: EPF1=0x{rreg32(0x0D3A):08X}, MISC=0x{rreg32(0x0D73):08X}, BIF0=0x{rreg32(0x0D20):08X}")
+            finally:
+                mm.close()
+
+        # Рескан шины PCIe чтобы ядро сразу подхватило 1002:AB38 (snd_hda_intel)
+        try:
+            Path("/sys/bus/pci/rescan").write_text("1\n")
+        except OSError:
+            pass
+
+        aud = find_bc160_audio()
+        if aud:
+            print(f"[+] Аудиоконтроллер BC-160 (1002:AB38) активен на шине PCIe: {aud}")
+            return True
+        print("[!] Страпы записаны, но 1002:AB38 пока не виден (появится после перезагрузки/systemd).")
+        return True
+    finally:
+        if orig_pm and orig_pm != "on":
+            try:
+                Path(pm_path).write_text(orig_pm + "\n")
+            except OSError:
+                pass
+
+
+def install_audio_systemd_service() -> bool:
+    """Устанавливает systemd-сервис авторазлока DP Audio (1002:AB38) при каждой загрузке Linux."""
+    helper_code = (
+        "#!/usr/bin/env python3\n"
+        "import glob, mmap, os, struct\n"
+        "from pathlib import Path\n"
+        "for dev in sorted(glob.glob('/sys/bus/pci/devices/*')):\n"
+        "    try:\n"
+        "        v = Path(dev, 'vendor').read_text().strip().lower()\n"
+        "        d = Path(dev, 'device').read_text().strip().lower()\n"
+        "        if v != '0x1002' or d != '0x7360':\n"
+        "            continue\n"
+        "        pm = Path(dev, 'power', 'control')\n"
+        "        if pm.exists():\n"
+        "            try: pm.write_text('on\\n')\n"
+        "            except OSError: pass\n"
+        "        with open(os.path.join(dev, 'resource5'), 'r+b') as f:\n"
+        "            mm = mmap.mmap(f.fileno(), 524288)\n"
+        "            try:\n"
+        "                r = lambda dw: struct.unpack_from('<I', mm, dw * 4)[0]\n"
+        "                w = lambda dw, val: struct.pack_into('<I', mm, dw * 4, val & 0xFFFFFFFF)\n"
+        "                if (r(0x0D31) & 0xFFFF) != 0x7360:\n"
+        "                    continue\n"
+        "                epf1 = r(0x0D3A) | 0x10000000\n"
+        "                if (epf1 & 0xFFFF) == 0: epf1 |= 0xAB38\n"
+        "                w(0x0D3A, epf1)\n"
+        "                w(0x0D73, r(0x0D73) | 0x00000400)\n"
+        "                if (r(0x0D20) & 0x000C0000) == 0:\n"
+        "                    w(0x0D20, r(0x0D20) | 0x00040000)\n"
+        "            finally:\n"
+        "                mm.close()\n"
+        "        Path('/sys/bus/pci/rescan').write_text('1\\n')\n"
+        "    except Exception:\n"
+        "        pass\n"
+    )
+    os.makedirs(os.path.dirname(AUDIO_HELPER_PATH), exist_ok=True)
+    Path(AUDIO_HELPER_PATH).write_text(helper_code, encoding="utf-8")
+    os.chmod(AUDIO_HELPER_PATH, 0o755)
+
+    if shutil.which("systemctl") and os.path.isdir("/etc/systemd/system"):
+        unit = (
+            "[Unit]\n"
+            "Description=AMD BC-160 (Navi 12) HDMI/DP Audio (1002:AB38) Unlocker\n"
+            "After=systemd-udev-settle.service\n"
+            "Before=sound.target\n\n"
+            "[Service]\n"
+            "Type=oneshot\n"
+            f"ExecStart=/usr/bin/env python3 {AUDIO_HELPER_PATH}\n"
+            "RemainAfterExit=yes\n\n"
+            "[Install]\n"
+            "WantedBy=multi-user.target\n"
+        )
+        Path(AUDIO_SERVICE_PATH).write_text(unit, encoding="utf-8")
+        run_cmd(["systemctl", "daemon-reload"], check=False)
+        run_cmd(["systemctl", "enable", "bc160-audio-unlock.service"], check=False)
+        print(f"[+] Установлен автозапуск DP Audio: {AUDIO_SERVICE_PATH}")
+        return True
+    print(f"[!] systemd не найден — скрипт разлока сохранён в {AUDIO_HELPER_PATH} (добавьте его в автозапуск вручную).")
+    return False
+
+
+def uninstall_audio_systemd_service() -> None:
+    if shutil.which("systemctl") and os.path.exists(AUDIO_SERVICE_PATH):
+        run_cmd(["systemctl", "disable", "--now", "bc160-audio-unlock.service"], check=False)
+    if os.path.exists(AUDIO_SERVICE_PATH):
+        os.remove(AUDIO_SERVICE_PATH)
+        print(f"[-] Удалён {AUDIO_SERVICE_PATH}")
+        if shutil.which("systemctl"):
+            run_cmd(["systemctl", "daemon-reload"], check=False)
+    if os.path.exists(AUDIO_HELPER_PATH):
+        os.remove(AUDIO_HELPER_PATH)
+        print(f"[-] Удалён {AUDIO_HELPER_PATH}")
+
+
 def show_status() -> None:
     print("=== Статус AMD BC-160 Linux Unlocker ===")
     try:
@@ -484,6 +652,14 @@ def show_status() -> None:
         print(f"[+] BC-160 найдена        : {dev}")
     except RuntimeError as e:
         print(f"[-] BC-160                : {e}")
+
+    aud = find_bc160_audio()
+    if aud:
+        print(f"[+] DP Audio (1002:AB38)  : АКТИВЕН ({aud})")
+    else:
+        print("[-] DP Audio (1002:AB38)  : НЕ АКТИВЕН (запустите --audio-only или полную установку)")
+    svc_on = os.path.exists(AUDIO_SERVICE_PATH)
+    print(f"[{'+' if svc_on else '-'}] Автозапуск DP Audio   : {'УСТАНОВЛЕН (' + AUDIO_SERVICE_PATH + ')' if svc_on else 'НЕ УСТАНОВЛЕН'}")
 
     if os.path.exists(OUT_PATH):
         sz = os.path.getsize(OUT_PATH)
@@ -516,11 +692,13 @@ def show_status() -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="AMD BC-160 Linux DCN & VCN Unlocker")
+    parser = argparse.ArgumentParser(description="AMD BC-160 Linux DCN, VCN & DP Audio (1002:AB38) Unlocker")
     parser.add_argument("--input", help="Использовать готовый дамп ip_discovery.bin вместо чтения из VRAM")
     parser.add_argument("--dump-only", action="store_true", help="Только создать /lib/firmware/amdgpu/ip_discovery.bin (без initramfs и загрузчика)")
-    parser.add_argument("--uninstall", action="store_true", help="Удалить патч, очистить initramfs и убрать amdgpu.discovery=2 из загрузчика")
-    parser.add_argument("--status", action="store_true", help="Показать текущий статус BC-160, DCN/VCN и загрузчика")
+    parser.add_argument("--audio-only", action="store_true", help="Только разблокировать DP/HDMI Audio (1002:AB38) сейчас + установить systemd автозапуск")
+    parser.add_argument("--no-audio", action="store_true", help="Не включать разлок DP/HDMI Audio (только DCN + VCN)")
+    parser.add_argument("--uninstall", action="store_true", help="Удалить патч, очистить initramfs, убрать amdgpu.discovery=2 и автозапуск DP Audio")
+    parser.add_argument("--status", action="store_true", help="Показать текущий статус BC-160, DCN/VCN, DP Audio и загрузчика")
     args = parser.parse_args()
 
     if args.status:
@@ -536,10 +714,21 @@ def main() -> None:
             print(f"[-] Удалён {OUT_PATH}")
         uninstall_initramfs()
         configure_bootloader(enable=False)
+        uninstall_audio_systemd_service()
         print("\n[+] Откат завершён! Перезагрузите систему.")
         return
 
-    print("=== AMD BC-160 (Navi 12) Linux DCN + VCN Unlocker ===")
+    if args.audio_only:
+        print("=== AMD BC-160 (Navi 12) Linux DP/HDMI Audio (1002:AB38) Unlocker ===")
+        dev = find_bc160()
+        print(f"[+] Найдена AMD BC-160: {dev}")
+        unlock_dp_audio_live(dev)
+        install_audio_systemd_service()
+        print("\n[+] Готово! Проверьте звук через: aplay -l / pavucontrol")
+        return
+
+    print("=== AMD BC-160 (Navi 12) Linux DCN + VCN + DP Audio Unlocker ===")
+    dev = None
     if args.input:
         print(f"[*] Читаю готовый дамп: {args.input}")
         raw = bytearray(Path(args.input).read_bytes())
@@ -565,20 +754,31 @@ def main() -> None:
         print(f"\n[+] Режим --dump-only завершён. Добавьте {KERNEL_ARG} в загрузчик и обновите initramfs вручную.")
         return
 
-    print("\n--- Шаг 2/3: Вшиваем ip_discovery.bin в initramfs ---")
+    print("\n--- Шаг 2/4: Вшиваем ip_discovery.bin в initramfs ---")
     inits = install_initramfs()
 
-    print("\n--- Шаг 3/3: Прописываем amdgpu.discovery=2 в загрузчик ---")
+    print("\n--- Шаг 3/4: Прописываем amdgpu.discovery=2 в загрузчик ---")
     loaders = configure_bootloader(enable=True)
 
+    audio_ok = False
+    if not args.no_audio:
+        print("\n--- Шаг 4/4: Разблокировка DP/HDMI Audio (1002:AB38) + systemd ---")
+        try:
+            dev_for_audio = dev if dev else find_bc160()
+            unlock_dp_audio_live(dev_for_audio)
+            audio_ok = install_audio_systemd_service()
+        except Exception as exc:
+            print(f"[!] Предупреждение по DP Audio: {exc}")
+
     print("\n============================================================")
-    print("[+] ГОТОВО! DCN (видеовыход) и VCN (декодер/энкодер) разблокированы.")
+    print("[+] ГОТОВО! DCN (видеовыход), VCN (энкодер/декодер) и DP Audio настроены.")
     print(f"    Firmware  : {OUT_PATH}")
     print(f"    Initramfs : {', '.join(inits) if inits else 'вручную'}")
     print(f"    Загрузчик : {', '.join(loaders) if loaders else 'вручную'}")
+    print(f"    DP Audio  : {'Включён + systemd' if audio_ok else 'пропущен/вручную'}")
     print("    Перезагрузите ПК (sudo reboot), затем проверьте:")
     print("      sudo python3 bc160_linux_unlock.py --status")
-    print("      vainfo")
+    print("      vainfo && aplay -l")
     print("============================================================")
 
 
