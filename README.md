@@ -4,8 +4,9 @@
 
 [![Telegram](https://img.shields.io/badge/Telegram-@Ex1zeQuat-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/Ex1zeQuat)
 [![Release](https://img.shields.io/github/v/release/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper?style=for-the-badge&color=red)](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/latest)
+[![Donate](https://img.shields.io/badge/Donate-Donatty-FF6B00?style=for-the-badge&logo=ko-fi&logoColor=white)](https://donatty.com/ex1ze923)
 
-[Русский](#русский) | [English](#english) | [Linux](#linux-разблокировка-видеовыхода-и-кодеков) | [Telegram (@Ex1zeQuat)](https://t.me/Ex1zeQuat)
+[Русский](#русский) | [English](#english) | [Linux](#linux-разблокировка-видеовыхода-и-кодеков) | [Telegram (@Ex1zeQuat)](https://t.me/Ex1zeQuat) | [Поддержать проект (Donatty)](https://donatty.com/ex1ze923)
 
 ---
 
@@ -165,6 +166,7 @@ sudo reboot
 ```
 Check status: `sudo python3 bc160_linux_unlock.py --status`. Full rollback: `--uninstall`.
 
-### Links & License
+### Links & Support / Ссылки и поддержка
 - **Author's Telegram:** [@Ex1zeQuat](https://t.me/Ex1zeQuat)
+- **Support the project / Поддержать автора:** [Donatty (https://donatty.com/ex1ze923)](https://donatty.com/ex1ze923)
 - Use at your own risk. All AMD driver binaries belong to Advanced Micro Devices, Inc. [MIT License](LICENSE)
