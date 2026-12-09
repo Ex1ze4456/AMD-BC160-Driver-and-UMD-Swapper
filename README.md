@@ -6,7 +6,7 @@
 [![Release](https://img.shields.io/github/v/release/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper?style=for-the-badge&color=red)](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/latest)
 [![Donate](https://img.shields.io/badge/Donate-Donatty-FF6B00?style=for-the-badge&logo=ko-fi&logoColor=white)](https://donatty.com/ex1ze923)
 
-[Русский](#русский) | [English](#english) | [Linux](#linux-разблокировка-видеовыхода-и-кодеков) | [Telegram (@Ex1zeQuat)](https://t.me/Ex1zeQuat) | [Поддержать проект (Donatty)](https://donatty.com/ex1ze923)
+[Русский](#русский) | [English](#english) | [Linux](#linux-разблокировка-видеовыхода-dcn-кодеков-vcn-и-звука-по-mini-dp-1002ab38) | [Telegram (@Ex1zeQuat)](https://t.me/Ex1zeQuat) | [Поддержать проект (Donatty)](https://donatty.com/ex1ze923)
 
 ---
 
@@ -77,7 +77,7 @@
 
 *Подробное техническое описание лежит в `README.txt` внутри архива драйвера.*
 
-### Linux: разблокировка видеовыхода и кодеков
+### Linux: разблокировка видеовыхода (DCN), кодеков (VCN) и звука по Mini-DP (1002:AB38)
 На Linux у BC-160 по умолчанию заблокированы видеовыход (DCN) и аппаратное видео (VCN). Скрипт **[`Linux/bc160_linux_unlock.py`](Linux/bc160_linux_unlock.py)** автоматически разблокирует их, обновляет `initramfs` и прописывает запуск в загрузчик:
 
 ```bash
@@ -156,15 +156,15 @@ sudo reboot
 | **NVIDIA Fermi (legacy 391.35 driver)** | Incompatible | `GT 610 / 620 / 630 (Fermi) / GT 730 DDR3 (GF108) / GTX 400–500` lack modern DX12/Vulkan swapchain passthrough. |
 | **AMD TeraScale (`HD 5000 / HD 6000`)** | Incompatible | `HD 6570`, etc. — legacy WDDM 1.x driver, no DX12/Vulkan, conflicts with AMD system DLLs. |
 
-### Linux: Unlock Display & Video Codec
-Unlock disabled DCN (display) and VCN (hardware video) on Linux in one command (handles VRAM patch, initramfs, and bootloader automatically):
+### Linux: Unlock Display (DCN), Video Codec (VCN) & Mini-DP Audio (1002:AB38)
+Unlock disabled DCN (display), VCN (hardware video), and Mini-DP/HDMI Audio (`1002:AB38` via NBIO v2.3 + `systemd` autostart) on Linux in one command (handles VRAM patch, initramfs, bootloader, and DP Audio automatically):
 
 ```bash
 curl -LO https://raw.githubusercontent.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/main/Linux/bc160_linux_unlock.py
 sudo python3 bc160_linux_unlock.py
 sudo reboot
 ```
-Check status: `sudo python3 bc160_linux_unlock.py --status`. Full rollback: `--uninstall`.
+Check status: `sudo python3 bc160_linux_unlock.py --status`. Audio only: `--audio-only`. Full rollback: `--uninstall`.
 
 ### Links & Support / Ссылки и поддержка
 - **Author's Telegram:** [@Ex1zeQuat](https://t.me/Ex1zeQuat)
