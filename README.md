@@ -1,6 +1,7 @@
-# AMD BC-160 Driver & UMD Swapper
+# AMD BC-160 Official Dual-WHQL WDDM 3.1 Driver & UMD Swapper
 
-Готовые драйверы в 1 клик для **AMD BC-160** (и Radeon Pro 5600M) под Windows 10/11 и Linux. Работает со всеми современными играми (DX12, Vulkan 1.4, OpenGL 4.6), **Adrenalin 26.11.2 + Split-ADL (чинит FanControl / HWiNFO / Cyberpunk 2077) + запись ReLive + VR-фиксы (Steam Link / Virtual Desktop) + автообновление в трее**, **Secure Boot ON** и опциональным **FSR 4.0.2 RDNA1 без OptiScaler**.
+Готовые драйверы в 1 клик для **AMD BC-160** (и Radeon Pro 5600M, Navi 12 `DEV_7360`) под Windows 10/11 и Linux.
+**v3.0 — прорыв мирового уровня на Navi 12:** 100% оригинальные ядра **Microsoft WHQL (`24.5.1` + `22.10.3`, WDDM 3.1)** без единого патча `.sys` и без Radeon.ID, исправленный белый экран на Mini-DP (`1920x1080 @ 165 Гц` через официальный ключ `KMD_EnableDceVmSupport = 1`), **вшитый UEFI-анлокер звука по Mini-DP/HDMI (`1002:AB38`, Secure Boot ON)**, свежий стек **UMD & Adrenalin `26.11.2`** (DX12 SM 6.8 + Vulkan 1.4 + OpenGL 4.6 + DXNAVI DX11 + ReLive + полный Tuning/SPPT) и опциональный нативный **FSR 4.1.2 INT8 Lite** без OptiScaler.
 
 [![Telegram](https://img.shields.io/badge/Telegram-@Ex1zeQuat-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/Ex1zeQuat)
 [![Release](https://img.shields.io/github/v/release/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper?style=for-the-badge&color=red)](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/latest)
@@ -12,80 +13,81 @@
 
 ## Русский
 
-### Что скачать (`v1.3.8` — Adrenalin 26.11.2 / Dual-KMD `2210` + `2430 AM5` + Hotfix установщика и AM5)
+### Главный прорыв `v3.0`: конец «белому экрану» Navi 12 на WDDM 3.1
 
-1. **[BC160-AllInOne-26.11.2-DualKMD-2210-2430-FSR4-RDNA1-v1.3.8.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.8/BC160-AllInOne-26.11.2-DualKMD-2210-2430-FSR4-RDNA1-v1.3.8.7z)** — **основная версия (выбирают почти все)**
-   - Единый пакет с двумя подписанными ядрами WHQL (**KMD `2210`** для Mini-DP / AM4 / Intel / NVIDIA + **единое унифицированное WDDM 3.2 ядро KMD `2430` (`u0412791_std_2430.inf`)** для «слепых» BC-160 на AM5 под Win10 и Win11).
-   - **Автообновление в трее в 1 клик:** встроенный агент в трее сам проверяет новые релизы на GitHub, показывает уведомление, скачивает обновление с проверкой SHA-256 и запускает установку.
-   - **Split-ADL + русский Adrenalin из коробки:** в `System32`/`SysWOW64` стоят 100% подписанные AMD DLL (`atiadlxx 7.22.20` на KMD 2210 / родной `7.24.30` на KMD 2430) — работают **FanControl**, **HWiNFO64**, **Afterburner**, **Cyberpunk 2077** и **RDR 2**; в приватной папке `CNext\` работает **Adrenalin `26.11.2`** (автоматически запускается на выбранном языке RU/EN) с полным Tuning.
-   - **Выбор SPPT при установке:** **Безопасный СТОК + Tuning (`1570 МГц / 1000 мВ / 175 Вт`, без разгона и без просадки частот)**, **Разгон (`1800 МГц / 190 Вт`)** или **чистый VBIOS**.
-   - **VR-фиксы (Pico 4 / Quest 2 Virtual Desktop) + ULPS/ASPM Off:** убран конфликтующий `WVR64.msi`, отключены ULPS, PCIe ASPM, VCN/VCE gating, MPO и HAGS, `TdrDelay=10`.
-   - Встроенный быстрый **FSR 4.0.2 RDNA1** и **FSR 4.1.2 INT8 Full** + переключатель в трее (запоминает последний режим, авто-восстанавливает `amdxc64_stock.dll` и показывает 3 разных значка):
-     - **Зелёная иконка (`4.0`)** — FSR 4.0.2 RDNA1 (~1.83 ms, сингл-игры).
-     - **Синяя иконка (`4.1`)** — FSR 4.1.2 INT8 Full (сингл-игры).
-     - **Красная иконка (`AC`)** — чистый оригинал AMD (для онлайн-игр с античитами: PUBG, Fortnite, Valorant, Apex, RDR 2; переключение за секунду без перезагрузки).
+4 года видеокарты на **Navi 12 (`DEV_7360`: BC-160 с Mini-DP и Apple Radeon Pro 5600M)** выдавали белый экран на любом драйвере AMD новее `22.6.1` (WDDM 3.0). Мы разобрали `amdkmdag.sys` и нашли единственную официальную переменную ядра AMD:
 
-2. **[BC160-AllInOne-26.11.2-DualKMD-2210-2430-v1.3.8.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.8/BC160-AllInOne-26.11.2-DualKMD-2210-2430-v1.3.8.7z)** — **чистая античит-версия (без FSR 4)**
-   - Всё то же самое (Dual-KMD `2210` + `2430`, автообновление в трее с синей иконкой `BC`, Split-ADL, русский Adrenalin, выбор SPPT, ReLive, VR-фиксы, авто-лог), но без патчей FSR 4. Удобно, если вы играете в основном в онлайн-игры с античитами.
+```reg
+"KMD_EnableDceVmSupport"=dword:00000001
+```
 
-3. **[AMD-UMD-Swapper-v1.2.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.8/AMD-UMD-Swapper-v1.2.zip)** — **отдельный скрипт** (~24 КБ)
-   - Для тех, кто хочет самостоятельно подкидывать будущие версии UMD AMD поверх уже установленного драйвера.
+В `v3.0` установщик выставляет этот ключ автоматически — и **официальное Microsoft WHQL ядро `24.5.1` (`31.0.24033.1003`, WDDM 3.1)** запускается на **Mini-DP (`1920x1080 @ 165 Гц`)** с **нулевым патчингом `.sys`**, **100% подлинной подписью Microsoft WHQL**, **Secure Boot ON**, **без Кода 43 после холодной перезагрузки** и **без предупреждений Unreal Engine (`>= 24.3.1`)**!
 
-4. **[OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.8/OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip)** — **готовый OptiScaler с быстрым FSR 4 для RDNA 1**
-   - Для одиночных игр без нативного FSR 3.1 / FSR 4, но с DLSS, XeSS или FSR 2 (`Fsr4ForceEnableInt8=1`).
+### Что скачать (`v3.0` — Official Dual-WHQL WDDM 3.1 + Вшитый анлокер звука Mini-DP)
 
-5. **[BC160-Linux-Unlocker.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.8/BC160-Linux-Unlocker.7z)** — **разблокировка видеовыхода и кодеков на Linux**
+1. **[BC160-WHQL-AllInOne-26.11.2-DualKMD-WDDM31-FSR4-Lite-v3.0.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v3.0/BC160-WHQL-AllInOne-26.11.2-DualKMD-WDDM31-FSR4-Lite-v3.0.7z)** — **основная версия с нативным FSR 4.1.2 INT8 Lite** *(1.31 ГБ)*
+   - **100% официальные ядра Microsoft WHQL (ноль Radeon.ID, ноль тестовых сертификатов):**
+     - **WHQL `24.5.1` (`31.0.24033.1003`, WDDM 3.1, `u0403196.inf`)** — **основное ядро для 95% ПК**: Mini-DP `165 Гц` (через `KMD_EnableDceVmSupport=1`), AM5 (Ryzen `7000` `164E` / `8000G` `15BF,15C8` / Ryzen `6000` `1681`), Intel, NVIDIA и дискретные сборки.
+     - **WHQL `22.10.3` (`31.0.12029.4013`, WDDM 3.1, `U0385333.inf`)** — автовыбор для систем со встройкой **AM4 Vega** (`2200G / 3200G / 3400G / 4600G / 5600G / 5700G`), также поддерживает Mini-DP!
+   - **Свежий стек UMD & Adrenalin `26.11.2`:** DirectX 12 SM 6.8 (`amdxc64 8.18.10.0500`), Vulkan 1.4 (`amdvlk64 9.2.10.353`), OpenGL 4.6 (`atio6axx 26.11`), современный DXNAVI DX11 (`amdxn64 9.17.11.0260` из `24.5.1`), ReLive и полный Tuning/Разгон (Split-ADL + OD8 Bridge + SPPT).
+   - **Вшитый UEFI-анлокер звука Mini-DP / HDMI (`Tools\BC160-Audio-Unlocker` -> пункт `[7]`):** разблокирует скрытый аудиоконтроллер `PCI 1002:AB38` на этапе UEFI-загрузки (6.5 КБ, подписанный MOK + Debian Shim 16.1, работает с **Secure Boot ON**, без прошивки VBIOS!).
+   - **Нативный FSR 4.1.2 INT8 Lite (основной DP4a, без OptiScaler) + обновлённый трей (`BC160_FSR4_Tray.exe`):**
+     - **Зелёная иконка (`4L`)** — **FSR 4.1.2 INT8 Lite** (основной режим, одиночные игры).
+     - **Синяя иконка (`4F`)** — **FSR 4.1.2 INT8 Full** (полная модель Navi2, одиночные игры).
+     - **Красная иконка (`AC`)** — **100% чистый подписанный AMD** (для онлайн-игр с античитами: PUBG, Fortnite, Valorant, EAC, BattlEye; переключение двойным кликом за секунду без перезагрузки).
 
-### Как установить
+2. **[BC160-WHQL-AllInOne-26.11.2-DualKMD-WDDM31-v3.0.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v3.0/BC160-WHQL-AllInOne-26.11.2-DualKMD-WDDM31-v3.0.7z)** — **чистая античит-версия (без FSR 4)** *(1.31 ГБ)*
+   - Всё то же самое (Dual-WHQL `24.5.1` + `22.10.3`, Mini-DP фикс `KMD_EnableDceVmSupport=1`, вшитый анлокер звука `[7]`, UMD & Adrenalin `26.11.2`, Split-ADL, Tuning/SPPT, AM5 BootWake `[8]`, диагностика `[9]`), но с 100% оригинальными подписанными DLL и автоочисткой любых хвостов Radeon.ID / FSR 4. Идеально для онлайн-игр с **EAC / BattlEye / Vanguard / FACEIT**.
+
+3. **Дополнительные утилиты (из релиза `v1.4.0`):**
+   - **[BC160-Audio-Unlocker-v1.1.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.4.0/BC160-Audio-Unlocker-v1.1.zip)** — автономный UEFI-анлокер звука по Mini-DP *(уже вшит в `v3.0` в пункт `[7]`!)*.
+   - **[AMD-UMD-Swapper-v1.2.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.4.0/AMD-UMD-Swapper-v1.2.zip)** — отдельный скрипт (~24 КБ) для ручной подмены будущих UMD AMD.
+   - **[OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.4.0/OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip)** — готовый OptiScaler для одиночных игр без нативного FSR 3.1/4 (`Fsr4ForceEnableInt8=1`).
+   - **[BC160-Linux-Unlocker.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.4.0/BC160-Linux-Unlocker.7z)** — разблокировка видеовыхода, кодеков и звука на Linux.
+
+### Как установить `v3.0`
 
 > [!CAUTION]
-> **ОБЯЗАТЕЛЬНО ОТКЛЮЧИТЕ ИНТЕРНЕТ** (вытащите LAN-кабель / выключите Wi-Fi) **до удаления старых драйверов и на всё время установки!**
-> Иначе Центр обновления Windows (Windows Update) в фоне подтянет свой драйвер AMD, перезапишет ядро KMD и сломает установку (Ошибка Код 31 / чёрный или белый экран). Включайте интернет обратно **только после полной установки и перезагрузки ПК**.
+> **ОТКЛЮЧИТЕ ИНТЕРНЕТ** (вытащите LAN-кабель / выключите Wi-Fi) **до удаления старых драйверов через DDU и на всё время установки!**
+> Иначе Windows Update в фоне подтянет свой драйвер AMD и собьёт привязку. Включайте интернет обратно **только после установки и перезагрузки ПК**.
 
-> [!IMPORTANT]
-> - Если раньше стояли другие драйверы AMD, сначала удалите их через **DDU (Display Driver Uninstaller)** (при отключённом интернете!) и перезагрузите ПК.
-> - **Ядро `KMD 2430` (AM5)** предназначено **только для «слепых» BC-160** (монитор подключён в материнскую плату AM5). Если у вас BC-160 с **распаянным Mini-DP**, используйте стабильное ядро **KMD `2210`** (установщик сам определит, к какой видеокарте подключён монитор).
+1. *(Если раньше стояли Radeon.ID или другие драйверы AMD)* Удалите их через **DDU** при отключённом интернете и перезагрузите ПК.
+2. Распакуйте архив `v3.0` в папку без русских букв (например, `C:\BC160_v3`).
+3. Запустите **`Install_BC160_WHQL_v3.0.bat`** от имени администратора и выберите язык (**Русский** или **English**).
+4. Нажмите **`1`** — умная установка в 1 клик сама определит платформу, поставит официальное WHQL-ядро (`24.5.1` или `22.10.3` для AM4 Vega), применит `KMD_EnableDceVmSupport=1`, настроит `UMD 26.11.2`, `Adrenalin 26.11.2`, `SPPT/Tuning` (+ `FSR 4.1.2 Lite` и значок в трее в Lite-редакции).
+5. Перезагрузите ПК один раз и включите интернет обратно.
+6. *(По желанию для карт с Mini-DP)* Запустите установщик ещё раз и выберите **`[7]`**, чтобы разблокировать **звук по Mini-DP / HDMI (`PCI 1002:AB38`, Secure Boot ON)**.
 
-1. **Отключите интернет (LAN / Wi-Fi)** и распакуйте скачанный архив в любую папку.
-2. Запустите **`Install_BC160.bat`** (запросит права администратора) и выберите язык интерфейса (**Русский** или **English**).
-3. Нажмите **`1`** и `Enter` — установщик сам определит видеовыход монитора, подберёт ядро, привяжет профиль **`AMD Radeon Pro 5600M`**, настроит Split-ADL + Adrenalin + ReLive + VR-фиксы + автообновлятор в трее и сохранит авто-лог на Рабочий стол.
-4. Перезагрузите ПК один раз, **только после этого включите интернет обратно**.
+### Что нового в `v3.0`
+- **Впервые в мире на Navi 12 (`DEV_7360`):** найден и применён официальный ключ `KMD_EnableDceVmSupport = 1` — полностью устраняет белый экран на Mini-DP в современных ядрах WDDM 3.1 без патча `amdkmdag.sys`!
+- **Переход на 100% официальные Microsoft WHQL ядра без Radeon.ID:**
+  - Основное ядро — **WHQL `24.5.1` (`31.0.24033.1003`, WDDM 3.1, `amduw23g`)**: 1920x1080 @ 165 Гц по Mini-DP, нативная поддержка AM5 (`7000`/`8000G`) и Ryzen `6000`, выше требования Unreal Engine (`24.3.1`), без холодного Кода 43 и с родным DXNAVI DX11!
+  - Второе ядро — **WHQL `22.10.3` (`31.0.12029.4013`, WDDM 3.1, `amdwddmg`)** для систем со встройкой AM4 Vega.
+  - Старые ядра `22.Q2` (WDDM 3.0) и проблемный `25.3.1` (WDDM 3.2 с белым экраном и холодным Кодом 43) больше не нужны.
+- **Вшитый `BC160-Audio-Unlocker` прямо в установщик (пункт `[7]`):** полная разблокировка звука по Mini-DP/HDMI (`1002:AB38`) с **Secure Boot ON** + отображение статуса аудио прямо в шапке меню.
+- **FSR 4.1.2 INT8 Lite Edition + обновлённый `BC160_FSR4_Tray.exe`:** добавлена поддержка службы `amduw23g` ядра `24.5.1` (`31.0.24033.*`), мгновенное переключение `4L` / `4F` / `AC` без перезагрузки, пункт `[F]` и `Toggle_FSR4.bat`.
+- **Чистота для античитов:** 0 сторонних сертификатов Radeon.ID, сохранён стоковый Windows MPO/HAGS (без фризов DWM в Cyberpunk 2077), 1-клик отключение `OD8 Bridge` в пункте `[5]`.
 
-### Что нового в `v1.3.8`
-- **Критический фикс вылета установщика на `[Шаг 1/6]`:**
-  - Исправлена ошибка PowerShell `You cannot call a method on a null-valued expression` внутри `Get-DetectedAmdPciIds` на системах с AMD Audio / PSP / SMBus (Ryzen 5700G, B450/B550/AM5 и др.): второе регулярное выражение перезаписывало `$Matches[1]` до `.ToUpper()`. Добавлена фильтрация недисплейных PnP-классов (`MEDIA`, `USB`, `System`, `SecurityDevices`).
-- **Фиксы AM5 + слепая BC-160 (`KMD 2430` / Error Code 43):**
-  - `Set-HybridMode` больше не удаляет `KMD_EnableMultiadapter=1` с ключей видеоадаптеров `0000`/`0001` при двух GPU AMD на `KMD 2430` (соответствует `u0412791_std_2430.inf` и R.ID `SWDefaultGPU`).
-  - `Disable-UlpsAndPcieAspm` теперь очищает `C:\Windows\System32\AMD\amdkmpfd` и `C:\Program Files\AMD\amdkmpfd_in` (как R.ID `ATIBINSetup.cmd`) и выставляет `PP_GPUPowerDownEnabled=0` на BC-160, чтобы ядро не отключало слепую видеокарту.
-  - Убраны ложные `[WARN]` в диагностике (`Collect_BC160_Diagnostics.ps1`) для имени `Pro v540` на `KMD 2430` (это штатное имя в едином `u0412791_std_2430.inf`) и для родной `atiadlxx.dll 7.24.30.1582`.
-- Сохранены все улучшения `v1.3.7`: автообновление в трее в 1 клик (для Clean и FSR 4), фикс RDR 2 (`ERROR:FFFFFFFF`, зачистка `Khronos\Vulkan`, `vulkan-1.dll 1.4.309.0`, сброс `sga_*`), Split-ADL, русский Adrenalin `26.11.2`, выбор SPPT, VR-фиксы и **Secure Boot ON**.
+### Совместимость встроек и видеовыходов (Windows 10/11)
 
-### Совместимость встроек и «затычек» (для слепой BC-160 на Windows)
-
-Если у вашей BC-160 **нет распаянного Mini-DP**, картинка выводится через встройку процессора или вторую видеокарту. Перед сборкой проверьте таблицу ниже:
-
-| Встройка / вторая карта | Статус (Windows 10/11) | Комментарий |
+| Конфигурация / видеовыход | Ядро в `v3.0` (автовыбор) | Статус и комментарий |
 |---|---|---|
-| **Intel iGPU (4-е пок. Haswell+ / лучше 6-е пок. Skylake+)** | Отлично | HD 4600, HD 530, UHD 630/730/770, Iris Xe. Отдельный драйвер Intel — ноль конфликтов с AMD, `KMD 2210` + Hybrid ON, DX11/DX12/Vulkan работают штатно. |
-| **NVIDIA (Kepler / Maxwell / Pascal / Turing+)** | Отлично | **`GT 1030`** — лучший недорогой вариант (HDMI 2.0, WDDM 3.x). Также `GTX 650 / 750 / 750 Ti / 1050`, `GT 710` *(строго GK208 Kepler)*, `GT 730` *(строго GDDR5 Kepler)* на драйвере 470+. |
-| **AMD Ryzen AM4 / Mobile Vega (2000G–5000G)** | Работает | `2200G / 3200G / 4600G / 5600G / 5700G` и др. Есть в ядре `KMD 2210` — при подключении монитора во встройку установщик сам предложит `FlexAPU 2210` (`Enter = Да`). |
-| **AMD Ryzen 6000 / 7020 (`Rembrandt` RDNA2 `6800H`, `RX 680` / `Mendocino`)** | Работает | `DEV_1681` / `164D` / `1506` полноценно есть в `amdkmdag_2210.sys` (DCN 3.1.5, SMU 13.0.1). |
-| **AMD Ryzen AM5 `7000` (`Raphael` `164E`: `7600X / 7700 / 7950X`, `RX 660`)** | **KMD `2430` (WDDM 3.2)** | В **`v1.3.8`** установщик ставит единый унифицированный `u0412791_std_2430.inf` (`32.0.13031.3015`, служба `amduw23g`) + `KMD_EnableMultiadapter=1` + чистка `amdkmpfd` + `PP_GPUPowerDownEnabled=0` + ULPS/ASPM Off (**только для слепой BC-160**). *Если у вас BC-160 с **Mini-DP** на AM5 — используйте `KMD 2210` и отключите встройку в BIOS.* |
-| **AMD AM5 `8000G / 9000` (`15BF / 15C8 / 1900 / 13C0`)** | **KMD `2430` (WDDM 3.2)** | В **`v1.3.8`** установщик ставит единый `u0412791_std_2430.inf` + фиксы AM5 Multiadapter/amdkmpfd (**только для слепой BC-160**). *Для BC-160 с **Mini-DP** на AM5 используйте `KMD 2210` и отключите встройку в BIOS.* |
-| **NVIDIA Fermi (драйвер 391.35)** | Не подходит | `GT 610 / 620 / 630 (Fermi) / GT 730 DDR3 (GF108) / GTX 400–500`. Нет нормального DX12/Vulkan passthrough — современные игры вылетают при запуске. |
-| **AMD TeraScale (`HD 5000 / HD 6000`)** | Не подходит | `HD 6570` и др. — старый драйвер без DX12/Vulkan и прямой конфликт системных файлов AMD с BC-160. |
-
-*Подробное техническое описание лежит в `README.txt` внутри архива драйвера.*
+| **BC-160 с Mini-DP (прямой вывод)** | **WHQL `24.5.1`** (`WDDM 3.1`) | **Идеально!** `1920x1080 @ 165 Гц`, `KMD_EnableDceVmSupport=1` (без белого экрана!), звук через пункт `[7]`. |
+| **Intel iGPU (Haswell / Skylake+ / Iris Xe)** | **WHQL `24.5.1`** (`WDDM 3.1`) | **Отлично.** Отдельный драйвер Intel + Hybrid ON, DX11/DX12/Vulkan/FSR4 без конфликтов. |
+| **NVIDIA (Kepler / Maxwell / Pascal / Turing+)** | **WHQL `24.5.1`** (`WDDM 3.1`) | **Отлично.** `GT 1030`, `GTX 750/1050+`, `GT 710/730 (Kepler)` на драйвере 470+. |
+| **AMD Ryzen AM5 `7000 / 8000G` & Ryzen `6000`** | **WHQL `24.5.1`** (`WDDM 3.1`) | **Нативная поддержка** (`164E / 15BF / 15C8 / 1681` внутри официального `u0403196.inf`) + авто-установка AM5 BootWake (`[8]`). В BIOS: Above 4G=ON, CSM=OFF, ReBAR=OFF. |
+| **AMD Ryzen AM4 Vega (`2200G–5700G`)** | **WHQL `22.10.3`** (`WDDM 3.1`) | **Поддерживается.** Установщик сам выбирает WHQL `22.10.3` (т.к. `24.5.1-rdna` не содержит Vega); также работает с Mini-DP через `KMD_EnableDceVmSupport=1`. |
+| **NVIDIA Fermi (391.35) / AMD TeraScale (HD 5000/6000)** | Не подходит | Устаревшие драйверы без современного DX12/Vulkan passthrough. |
 
 ### Linux: разблокировка видеовыхода (DCN), кодеков (VCN) и звука по Mini-DP (1002:AB38)
-На Linux у BC-160 по умолчанию заблокированы видеовыход (DCN) и аппаратное видео (VCN). Скрипт **[`Linux/bc160_linux_unlock.py`](Linux/bc160_linux_unlock.py)** автоматически разблокирует их, обновляет `initramfs` и прописывает запуск в загрузчик:
+На Linux у BC-160 по умолчанию заблокированы видеовыход (DCN), аппаратное видео (VCN) и звук Mini-DP (`1002:AB38`). Скрипт **[`Linux/bc160_linux_unlock.py`](Linux/bc160_linux_unlock.py)** автоматически разблокирует всё, обновляет `initramfs` и прописывает запуск в загрузчик:
 
 ```bash
 curl -LO https://raw.githubusercontent.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/main/Linux/bc160_linux_unlock.py
 sudo python3 bc160_linux_unlock.py
 sudo reboot
 ```
-Проверка после перезагрузки: `sudo python3 bc160_linux_unlock.py --status`. Полный откат: `--uninstall`.
+Проверка после перезагрузки: `sudo python3 bc160_linux_unlock.py --status`. Только звук: `--audio-only`. Полный откат: `--uninstall`.
 
 ### Контакты
 - **Telegram-канал автора:** [@Ex1zeQuat](https://t.me/Ex1zeQuat) — обновления, тесты и гайды по BC-160.
@@ -95,69 +97,53 @@ sudo reboot
 
 ## English
 
-### Which file to download (`v1.3.8` — Adrenalin 26.11.2 / Dual-KMD `2210` + `2430 AM5` + Installer & AM5 Hotfix)
+### The `v3.0` Breakthrough: World-First Navi 12 WDDM 3.1 Mini-DP Fix
 
-1. **[BC160-AllInOne-26.11.2-DualKMD-2210-2430-FSR4-RDNA1-v1.3.8.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.8/BC160-AllInOne-26.11.2-DualKMD-2210-2430-FSR4-RDNA1-v1.3.8.7z)** — **Main edition (recommended for most users)**
-   - Unified Dual-KMD WHQL package (**KMD `2210`** for Mini-DP / AM4 / Intel / NVIDIA + **unified WDDM 3.2 KMD `2430` (`u0412791_std_2430.inf`)** for headless BC-160 on AM5 under Windows 10 & 11).
-   - **1-Click Tray Auto-Updater:** checks GitHub for new releases, notifies you with a badge, verifies SHA-256, and launches the update in one click.
-   - **Split-ADL + Auto UI Language:** 100% AMD-signed `atiadlxx` in `System32`/`SysWOW64` (`7.22.20` on KMD 2210 / native `7.24.30` on KMD 2430 — fixes **FanControl**, **HWiNFO64**, **Afterburner**, **Cyberpunk 2077**, **RDR 2**), while **Adrenalin `26.11.2`** launches in your chosen RU/EN language with full Tuning.
-   - **SPPT Choice on Install:** **Safe STOCK + Tuning (`1570 MHz / 1000 mV / 175W`)**, **OC (`1800 MHz / 190W`)**, or **Raw VBIOS**.
-   - **VR Fixes (Pico 4 / Quest 2 Virtual Desktop) + ULPS/ASPM Off:** removes conflicting `WVR64.msi`, disables ULPS, PCIe ASPM, VCN/VCE gating, MPO & HAGS, sets `TdrDelay=10`.
-   - Built-in **FSR 4.0.2 RDNA1** & **FSR 4.1.2 INT8 Full** + upgraded self-healing tray switcher (remembers last active mode, 3 distinct icons):
-     - **Green icon (`4.0`)** — FSR 4.0.2 RDNA1 (~1.83 ms, singleplayer).
-     - **Blue icon (`4.1`)** — FSR 4.1.2 INT8 Full (singleplayer).
-     - **Red icon (`AC`)** — 100% stock signed AMD files (multiplayer anti-cheat safe; instant switch without reboot).
+For 4 years, Navi 12 cards (`DEV_7360`: AMD BC-160 Mini-DP & Apple Radeon Pro 5600M) suffered from a solid white screen on every AMD driver newer than `22.6.1` (WDDM 3.0). Reverse-engineering `amdkmdag.sys` revealed the single official AMD registry DWORD that fixes it completely with **zero `.sys` modifications**:
 
-2. **[BC160-AllInOne-26.11.2-DualKMD-2210-2430-v1.3.8.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.8/BC160-AllInOne-26.11.2-DualKMD-2210-2430-v1.3.8.7z)** — **Standard anti-cheat clean edition (no FSR 4)**
-   - Same full driver (Dual-KMD `2210` + `2430`, 1-click Tray Auto-Updater with blue `BC` icon, Split-ADL, SPPT choice, ReLive, VR fixes, Auto-Log) with 100% unmodified AMD-signed DX12 files and zero FSR 4 hooks.
+```reg
+"KMD_EnableDceVmSupport"=dword:00000001
+```
 
-3. **[AMD-UMD-Swapper-v1.2.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.8/AMD-UMD-Swapper-v1.2.zip)** — **Standalone script** (~24 KB)
-   - For advanced users who want to manually swap in future AMD UMD releases.
+In **`v3.0`**, the installer applies this automatically — running **100% untouched Microsoft WHQL `24.5.1` (`31.0.24033.1003`, WDDM 3.1)** on **Mini-DP (`1920x1080 @ 165 Hz`)** with **valid Microsoft WHQL signature**, **Secure Boot ON**, **zero cold-boot Code 43**, and **above Unreal Engine's `24.3.1` minimum driver check**!
 
-4. **[OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.8/OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip)** — **Pre-configured OptiScaler with fast RDNA 1 FSR 4**
-   - For singleplayer games without native FSR 3.1 / FSR 4 that support DLSS, XeSS, or FSR 2 (`Fsr4ForceEnableInt8=1`).
+### Which file to download (`v3.0` — Official Dual-WHQL WDDM 3.1 + Embedded Audio Unlocker)
 
-5. **[BC160-Linux-Unlocker.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.3.8/BC160-Linux-Unlocker.7z)** — **Linux Display & Video Codec Unlocker**
+1. **[BC160-WHQL-AllInOne-26.11.2-DualKMD-WDDM31-FSR4-Lite-v3.0.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v3.0/BC160-WHQL-AllInOne-26.11.2-DualKMD-WDDM31-FSR4-Lite-v3.0.7z)** — **Main edition with Native FSR 4.1.2 INT8 Lite** *(1.31 GB)*
+   - **100% Official Microsoft WHQL Kernels (zero Radeon.ID, zero custom certificates):**
+     - **WHQL `24.5.1` (`31.0.24033.1003`, WDDM 3.1, `u0403196.inf`)** — **Primary kernel for 95% of PCs:** Mini-DP `165 Hz` (`KMD_EnableDceVmSupport=1`), AM5 (`7000` `164E` / `8000G` `15BF,15C8` / Ryzen `6000` `1681`), Intel, NVIDIA & discrete rigs.
+     - **WHQL `22.10.3` (`31.0.12029.4013`, WDDM 3.1, `U0385333.inf`)** — Auto-selected for **AM4 Vega iGPU** rigs (`2200G–5700G`), also supports Mini-DP!
+   - **Latest UMD & Adrenalin `26.11.2`:** DX12 SM 6.8 (`amdxc64 8.18.10.0500`), Vulkan 1.4 (`amdvlk64 9.2.10.353`), OpenGL 4.6 (`atio6axx 26.11`), modern DXNAVI DX11 (`amdxn64 9.17.11.0260` from `24.5.1`), ReLive, and full Tuning/OC (Split-ADL + OD8 Bridge + SPPT).
+   - **Embedded UEFI Mini-DP Audio Unlocker (`Tools\BC160-Audio-Unlocker` -> Option `[7]`):** Unlocks hidden `PCI 1002:AB38` DisplayPort/HDMI audio at UEFI boot (6.5 KB, MOK-signed + Debian Shim 16.1, **Secure Boot ON**, no VBIOS flash!).
+   - **Native FSR 4.1.2 INT8 Lite (Primary DP4a, No OptiScaler) + Updated Tray Switcher (`BC160_FSR4_Tray.exe`):**
+     - **Green icon (`4L`)** — FSR 4.1.2 INT8 Lite (primary, singleplayer).
+     - **Blue icon (`4F`)** — FSR 4.1.2 INT8 Full (stock Navi2 model, singleplayer).
+     - **Red icon (`AC`)** — 100% Stock Signed AMD (anti-cheat safe for PUBG / Fortnite / EAC / BattlEye; instant double-click toggle without reboot).
 
-### How to install
+2. **[BC160-WHQL-AllInOne-26.11.2-DualKMD-WDDM31-v3.0.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v3.0/BC160-WHQL-AllInOne-26.11.2-DualKMD-WDDM31-v3.0.7z)** — **Clean Anti-Cheat Edition (no FSR 4)** *(1.31 GB)*
+   - Identical Dual-WHQL WDDM 3.1 driver (`24.5.1` + `22.10.3`), Mini-DP fix, embedded Audio Unlocker `[7]`, UMD & Adrenalin `26.11.2`, Split-ADL, Tuning/SPPT, AM5 BootWake `[8]`, and diagnostics `[9]`, with 100% stock AMD-signed DLLs and automatic Radeon.ID/FSR4 cleanup. Ideal for **EAC / BattlEye / Vanguard / FACEIT**.
+
+3. **Additional Tools (from `v1.4.0`):**
+   - **[BC160-Audio-Unlocker-v1.1.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.4.0/BC160-Audio-Unlocker-v1.1.zip)** — Standalone UEFI Mini-DP Audio Unlocker *(already embedded in `v3.0` Option `[7]`!)*.
+   - **[AMD-UMD-Swapper-v1.2.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.4.0/AMD-UMD-Swapper-v1.2.zip)** — Standalone UMD swapper script (~24 KB).
+   - **[OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.4.0/OptiScaler-0.9.5-FSR4-RDNA1-BC160.zip)** — Pre-configured OptiScaler for singleplayer games without native FSR 3.1/4.
+   - **[BC160-Linux-Unlocker.7z](https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v1.4.0/BC160-Linux-Unlocker.7z)** — Linux DCN/VCN/Audio unlocker.
+
+### How to install `v3.0`
 
 > [!CAUTION]
-> **MANDATORY: DISCONNECT FROM THE INTERNET** (unplug Ethernet / turn off Wi-Fi) **before running DDU and for the entire driver installation!**
-> Otherwise Windows Update will silently download and overwrite the AMD driver mid-install, breaking the KMD kernel (Code 31 / black or white screen). Reconnect to the internet **only after installation is complete and you have rebooted**.
+> **DISCONNECT FROM THE INTERNET** (unplug Ethernet / turn off Wi-Fi) **before running DDU and for the entire installation!**
+> Otherwise Windows Update may silently overwrite the AMD driver mid-install. Reconnect **only after installation and reboot**.
 
-> [!IMPORTANT]
-> - If you previously had AMD drivers installed, remove them cleanly with **DDU (Display Driver Uninstaller)** (while offline!) and reboot first.
-> - **AM5 iGPU kernel (`KMD 2430`)** is intended **only for headless ("blind") BC-160** cards outputting via the AM5 motherboard. For **Mini-DP** BC-160 cards, use stable **KMD `2210`** (the installer automatically detects which GPU your monitor is plugged into via `DEVPKEY_Device_Parent`).
-
-1. **Disconnect from the internet (Ethernet / Wi-Fi)** and extract the archive to any folder.
-2. Run **`Install_BC160.bat`** (requests Administrator rights) and choose your UI language (**Russian** or **English**).
-3. Press **`1`** and `Enter` — everything installs automatically and saves install & diagnostic logs to your Desktop.
-4. Reboot once, **then reconnect to the internet**.
-
-### What's new in `v1.3.8`
-- **Critical installer crash fix on `[Step 1/6]`:**
-  - Fixed PowerShell `You cannot call a method on a null-valued expression` in `Get-DetectedAmdPciIds` on systems with AMD Audio / PSP / SMBus devices (Ryzen 5700G, B450/B550/AM5, etc.), where a second `-match` overwrote `$Matches[1]` before `.ToUpper()`. Added explicit filtering of non-display PnP classes (`MEDIA`, `USB`, `System`, `SecurityDevices`).
-- **AM5 + Headless BC-160 (`KMD 2430` / Error Code 43) fixes:**
-  - `Set-HybridMode` now preserves `KMD_EnableMultiadapter=1` on display adapter keys (`0000`/`0001`) on dual-GPU AMD AM5 `KMD 2430` systems (matching `u0412791_std_2430.inf` & R.ID `SWDefaultGPU`).
-  - `Disable-UlpsAndPcieAspm` now removes staged `C:\Windows\System32\AMD\amdkmpfd` and `C:\Program Files\AMD\amdkmpfd_in` folders (matching R.ID `ATIBINSetup.cmd`) and sets `PP_GPUPowerDownEnabled=0` on BC-160 so the kernel does not power down a headless card.
-  - Eliminated false `[WARN]` flags in `Collect_BC160_Diagnostics.ps1` for the expected `Pro v540` name under `KMD 2430` (`u0412791_std_2430.inf`) and native `atiadlxx.dll 7.24.30.1582`.
-- Keeps all `v1.3.7` improvements: 1-click Tray Auto-Updater (Clean & FSR 4), RDR 2 (`ERROR:FFFFFFFF`) fix, Split-ADL, auto RU/EN Adrenalin `26.11.2`, SPPT choice, VR fixes, auto-logging, diagnostics, and **Secure Boot ON**.
-
-### iGPU & Secondary GPU Compatibility (Headless BC-160 on Windows)
-
-| Display iGPU / Secondary GPU | Windows 10/11 Status | Notes |
-|---|---|---|
-| **Intel iGPU (4th gen Haswell+ / ideal 6th gen Skylake+)** | Best | HD 4600, HD 530, UHD 630/730/770, Iris Xe. Separate Intel driver, zero AMD conflict, `KMD 2210` + Hybrid ON, full DX11/DX12/Vulkan passthrough. |
-| **NVIDIA (Kepler / Maxwell / Pascal / Turing+)** | Best | **`GT 1030`** is the top budget pick. Also `GTX 650 / 750 / 750 Ti / 1050`, `GT 710` *(GK208 Kepler only)*, `GT 730` *(GDDR5 Kepler only)* on driver 470+. |
-| **AMD Ryzen AM4 / Mobile Vega (2000G–5000G)** | Supported | `2200G / 3200G / 4600G / 5600G / 5700G`, etc. Supported in `KMD 2210` — installer auto-detects monitor on APU and defaults `FlexAPU 2210` to Yes. |
-| **AMD Ryzen 6000 / 7020 (`Rembrandt` RDNA2 `6800H`, `RX 680` / `Mendocino`)** | Supported | `DEV_1681` / `164D` / `1506` are natively present in `amdkmdag_2210.sys` (DCN 3.1.5, SMU 13.0.1). |
-| **AMD Ryzen AM5 `7000` (`Raphael` `164E`: `7600X / 7700 / 7950X`, `RX 660`)** | **KMD `2430` (WDDM 3.2)** | **`v1.3.8`** auto-selects unified `u0412791_std_2430.inf` (`32.0.13031.3015`, Win10+Win11) + `KMD_EnableMultiadapter=1` + `amdkmpfd` cleanup + `PP_GPUPowerDownEnabled=0` + ULPS/ASPM Off (**headless BC-160 only**). *For **Mini-DP** BC-160 on AM5, use `KMD 2210` and disable iGPU in BIOS.* |
-| **AMD AM5 `8000G / 9000` (`15BF / 15C8 / 1900 / 13C0`)** | **KMD `2430` (WDDM 3.2)** | **`v1.3.8`** auto-selects unified `u0412791_std_2430.inf` + AM5 Multiadapter/amdkmpfd fixes (**headless BC-160 only**). *For **Mini-DP** BC-160 on AM5, use `KMD 2210` and disable iGPU in BIOS.* |
-| **NVIDIA Fermi (legacy 391.35 driver)** | Incompatible | `GT 610 / 620 / 630 (Fermi) / GT 730 DDR3 (GF108) / GTX 400–500` lack modern DX12/Vulkan swapchain passthrough. |
-| **AMD TeraScale (`HD 5000 / HD 6000`)** | Incompatible | `HD 6570`, etc. — legacy WDDM 1.x driver, no DX12/Vulkan, conflicts with AMD system DLLs. |
+1. *(If switching from Radeon.ID or older drivers)* Cleanly uninstall with **DDU** while offline and reboot.
+2. Extract the `v3.0` archive to an ASCII path (e.g., `C:\BC160_v3`).
+3. Run **`Install_BC160_WHQL_v3.0.bat`** as Administrator and select your language (**Russian** or **English**).
+4. Press **`1`** — smart 1-click install auto-detects your platform, binds official WHQL (`24.5.1` or `22.10.3` for AM4 Vega), applies `KMD_EnableDceVmSupport=1`, deploys signed `UMD 26.11.2`, `Adrenalin 26.11.2`, and `SPPT/Tuning` (+ `FSR 4.1.2 Lite` & Tray Switcher in the Lite edition).
+5. Reboot once, then reconnect to the internet.
+6. *(Optional for Mini-DP cards)* Re-open the installer and press **`[7]`** to unlock **Mini-DP / HDMI Audio (`PCI 1002:AB38`, Secure Boot ON)**.
 
 ### Linux: Unlock Display (DCN), Video Codec (VCN) & Mini-DP Audio (1002:AB38)
-Unlock disabled DCN (display), VCN (hardware video), and Mini-DP/HDMI Audio (`1002:AB38` via NBIO v2.3 + `systemd` autostart) on Linux in one command (handles VRAM patch, initramfs, bootloader, and DP Audio automatically):
+Unlock disabled DCN (display), VCN (hardware video), and Mini-DP/HDMI Audio (`1002:AB38` via NBIO v2.3 + `systemd` autostart) on Linux in one command:
 
 ```bash
 curl -LO https://raw.githubusercontent.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/main/Linux/bc160_linux_unlock.py
