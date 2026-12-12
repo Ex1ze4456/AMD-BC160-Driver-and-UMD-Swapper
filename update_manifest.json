@@ -1,27 +1,27 @@
 {
-  "latest_version": "3.0.0",
-  "umd_version": "26.11.2",
-  "kmd_versions": "WHQL 24.5.1 + 22.10.3 (WDDM 3.1)",
-  "release_url": "https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/tag/v3.0",
-  "changelog_ru": "• Фикс белого экрана на Mini-DP в WDDM 3.1 через ключ реестра KMD_EnableDceVmSupport=1\n• Переход на официальные WHQL-ядра 24.5.1 (основное: Mini-DP 165 Гц, AM5 7000/8000G, Intel/NVIDIA, DXNAVI DX11, без предупреждений Unreal Engine) и 22.10.3 (AM4 Vega) без Radeon.ID\n• В меню установщика встроен UEFI-анлокер звука Mini-DP/HDMI (PCI 1002:AB38, Secure Boot ON) — пункт [7]\n• Обновлён UMD/Adrenalin 26.11.2, FSR 4.1.2 Lite и трей BC160_FSR4_Tray.exe под службу amduw23g (24.5.1)",
-  "changelog_en": "• Fixed WDDM 3.1 Mini-DP white screen on Navi 12 via KMD_EnableDceVmSupport=1\n• Switched to official Microsoft WHQL kernels 24.5.1 (primary: Mini-DP 165 Hz, AM5 7000/8000G, Intel/NVIDIA, DXNAVI DX11, passes UE 24.3.1) and 22.10.3 (AM4 Vega) without Radeon.ID\n• Embedded UEFI Mini-DP/HDMI Audio Unlocker (PCI 1002:AB38, Secure Boot ON) in installer menu Option [7]\n• Signed UMD/Adrenalin 26.11.2 + FSR 4.1.2 Lite + updated BC160_FSR4_Tray.exe for 24.5.1 amduw23g service",
-  "delta": {
-    "min_from_version": "",
-    "requires_offline": false,
-    "fsr4_url": "",
-    "fsr4_sha256": "",
-    "fsr4_size": 0,
-    "clean_url": "",
-    "clean_sha256": "",
-    "clean_size": 0
-  },
-  "full": {
-    "requires_offline": true,
-    "fsr4_url": "https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v3.0/BC160-WHQL-AllInOne-26.11.2-DualKMD-WDDM31-FSR4-Lite-v3.0.7z",
-    "fsr4_sha256": "9AAF6D69576C2C48A3FDAD360265DE98E3F9CA94B6C223EE7E89EB1454B44BEF",
-    "fsr4_size": 1368531113,
-    "clean_url": "https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v3.0/BC160-WHQL-AllInOne-26.11.2-DualKMD-WDDM31-v3.0.7z",
-    "clean_sha256": "B8CE84ADC95803C31375B1C95A177308EA61CB7B1C88539F9A27F7AAA89286B9",
-    "clean_size": 1368455963
-  }
+    "latest_version":  "3.0.1",
+    "umd_version":  "26.11.2",
+    "kmd_versions":  "WHQL 24.5.1 + 22.10.3 (WDDM 3.1)",
+    "release_url":  "https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/tag/v3.0",
+    "changelog_ru":  "• Хотфикс v3.0.1: исправлен выбор ключа реестра BC-160 на ПК со встройкой AMD (AM4 5600G / AM5 — раньше SPPT, UMD 26.11.2 и KMD_EnableDceVmSupport=1 писались на 0000 вместо BC-160)\\n• Возвращён вопрос про установку драйвера на встройку AMD [y/N] для систем с Mini-DP\\n• Изолированы DX12/OpenGL пробы в диагностике [9] (больше не падает на AccessViolationException) и пересобран BC160_FSR4_Tray.exe",
+    "changelog_en":  "• Hotfix v3.0.1: fixed BC-160 registry key lookup on dual-GPU AMD rigs (AM4 5600G / AM5 — SPPT, UMD 26.11.2 and KMD_EnableDceVmSupport=1 now target BC-160 instead of iGPU 0000)\\n• Restored AMD iGPU install prompt [y/N] for Mini-DP setups\\n• Isolated DX12/OpenGL probes in Diagnostics [9] and rebuilt BC160_FSR4_Tray.exe",
+    "delta":  {
+                  "min_from_version":  "",
+                  "requires_offline":  false,
+                  "fsr4_url":  "",
+                  "fsr4_sha256":  "",
+                  "fsr4_size":  0,
+                  "clean_url":  "",
+                  "clean_sha256":  "",
+                  "clean_size":  0
+              },
+    "full":  {
+                 "requires_offline":  true,
+                 "fsr4_url":  "https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v3.0/BC160-WHQL-AllInOne-26.11.2-DualKMD-WDDM31-FSR4-Lite-v3.0.7z",
+                 "fsr4_sha256":  "AD7B7F4C70AFC7CD6F08D6054C469082028C310958E6B8BBDE169943C3AA9B55",
+                 "fsr4_size":  1368534140,
+                 "clean_url":  "https://github.com/Ex1ze4456/AMD-BC160-Driver-and-UMD-Swapper/releases/download/v3.0/BC160-WHQL-AllInOne-26.11.2-DualKMD-WDDM31-v3.0.7z",
+                 "clean_sha256":  "121B6EE2719828E7D1841CAE57F11DA9C043F1D939CCD82043A6A1C0F0E4A807",
+                 "clean_size":  1368461142
+             }
 }
