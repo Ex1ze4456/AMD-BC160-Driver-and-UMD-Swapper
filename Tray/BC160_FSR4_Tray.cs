@@ -234,10 +234,18 @@ namespace BC160Fsr4Tray
                                     {
                                         var drv = ik != null ? (ik.GetValue("Driver") as string) : null;
                                         if (!string.IsNullOrEmpty(drv) &&
-                                            drv.IndexOf("4d36e968-e325-11ce-bfc1-08002be10318\\", StringComparison.OrdinalIgnoreCase) >= 0)
+                                            drv.IndexOf("4d36e968-e325-11ce-bfc1-08002be10318", StringComparison.OrdinalIgnoreCase) >= 0 &&
+                                            drv.LastIndexOf('\\') >= 0)
                                         {
                                             string idx = drv.Substring(drv.LastIndexOf('\\') + 1);
-                                            if (idx.Length == 4) return ClassRegSub + "\\" + idx;
+                                            if (idx.Length == 4)
+                                            {
+                                                string candidate = ClassRegSub + "\\" + idx;
+                                                using (var chk = Registry.LocalMachine.OpenSubKey(candidate, false))
+                                                {
+                                                    if (chk != null) return candidate;
+                                                }
+                                            }
                                         }
                                     }
                                 }
